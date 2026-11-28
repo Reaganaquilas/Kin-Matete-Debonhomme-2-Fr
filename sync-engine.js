@@ -7,6 +7,7 @@
   ];
   const stateKey = 'assemblee-sync-state-v2';
   const localBroadcastKey = 'assemblee-local-sync';
+  const pendingAccountDeletionKey = 'assemblee-pending-account-deletions-v1';
   const memberPrivateFields = [
     'birthdate', 'age', 'contactName', 'contactPhone', 'dateNaissance', 'date_naissance',
     'datenaissance', 'datedenaissance', 'dateDeNaissance', 'date_of_birth', 'dateOfBirth',
@@ -116,6 +117,24 @@
     localStorage.setItem(stateKey, JSON.stringify(state));
   }
 
+  function readPendingAccountDeletions() {
+    try {
+      const value = JSON.parse(localStorage.getItem(pendingAccountDeletionKey) || '{}');
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch (error) {
+      console.warn('Liste locale des suppressions de comptes invalide :', error);
+      return {};
+    }
+  }
+
+  function writePendingAccountDeletions(value) {
+    try {
+      localStorage.setItem(pendingAccountDeletionKey, JSON.stringify(value));
+    } catch (error) {
+      console.warn('Impossible de mettre à jour la liste des suppressions de comptes :', error);
+    }
+  }
+
   function showRemoteUpdateNotice(count = 1) {
     let notice = document.getElementById('appRemoteUpdateNotice');
     if (!notice) {
@@ -156,7 +175,24 @@
   function watchLocalDatabaseWrites() {
     const databasePrototype = window.IDBDatabase?.prototype;
     const originalTransaction = databasePrototype?.transaction;
-    if (!originalTransaction || originalTransaction.appSyncWrapped) return;
+    const objectStorePrototype = window.IDBObjectStore?.prototype;
+    const originalPut = objectStorePrototype?.put;
+    if (!databasePrototype || !originalTransaction || originalTransaction.appSyncWrapped) return;
+
+    if (originalPut && !originalPut.appSyncWrapped) {
+      const wrappedPut = function (value, key) {
+        const isSyncDatabase = databases.some(database => database.name === this.transaction.db.name);
+        let stampedValue = value;
+        if (isSyncDatabase && value && typeof value === 'object' && !Array.isArray(value)) {
+          stampedValue = { ...value, updatedAt: new Date().toISOString() };
+        }
+        return key === undefined
+          ? originalPut.call(this, stampedValue)
+          : originalPut.call(this, stampedValue, key);
+      };
+      wrappedPut.appSyncWrapped = true;
+      objectStorePrototype.put = wrappedPut;
+    }
 
     const wrappedTransaction = function (...args) {
       const transaction = originalTransaction.apply(this, args);
@@ -603,11 +639,30 @@
         broadcastLocalUpdate('sync-success', { reason, count: outgoing.length });
       }
 
+      let accountDeletionWarning = '';
+      const pendingAccountDeletions = readPendingAccountDeletions();
+      const pendingMemberIds = pendingAccountDeletions[assemblyId];
+      if (Array.isArray(pendingMemberIds) && pendingMemberIds.length) {
+        try {
+          const { error: deletionError } = await client.functions.invoke('delete-removed-member-accounts', {
+            body: { assemblyId }
+          });
+          if (deletionError) {
+            throw deletionError;
+          }
+          delete pendingAccountDeletions[assemblyId];
+          writePendingAccountDeletions(pendingAccountDeletions);
+        } catch (error) {
+          accountDeletionWarning = ` Le nettoyage des comptes supprimés reste en attente : ${error.message || error}.`;
+          console.warn('Nettoyage différé des comptes supprimés impossible :', error);
+        }
+      }
+
       writeState(state);
       if (remoteApplied) refreshForRemoteUpdate();
       await refreshPrivateMemberData(client, assemblyId, await readLocalRecords(), state);
       writeState(state);
-      if (status) status(`Synchronisation terminée${reason ? ` (${reason})` : ''}.${privateDataDenied ? ' Certaines données privées n’ont pas été modifiées faute d’autorisation.' : ''}`);
+      if (status) status(`Synchronisation terminée${reason ? ` (${reason})` : ''}.${privateDataDenied ? ' Certaines données privées n’ont pas été modifiées faute d’autorisation.' : ''}${accountDeletionWarning}`, Boolean(accountDeletionWarning));
     } catch (error) {
       console.warn('Synchronisation indisponible :', error);
       if (status) status(`Données locales conservées. Échec de synchronisation : ${error.message || error}`, true);

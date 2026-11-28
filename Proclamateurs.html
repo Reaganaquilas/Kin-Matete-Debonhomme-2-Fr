@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172f3d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="app-icon.svg" type="image/svg+xml">
   <title>Proclamateurs</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link href="vendor/bootstrap.min.css" rel="stylesheet">
+  <script src="vendor/html2pdf.bundle.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
   <style>
     body { background-color: #f1f4f6; color: #243746; }
     h2 { font-weight: 800; color: #243746; letter-spacing: -0.02em; }
@@ -237,11 +240,12 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="vendor/bootstrap.bundle.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
 <script>
   let db;
   let importRows = [];
+  const pendingAccountDeletionKey = 'assemblee-pending-account-deletions-v1';
   const toastEl = document.getElementById('toastNotification');
   const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
   const contactReportAssembly = 'ASSEMBLÉE LOCALE DE KIN MATETE DE BONHOMME 2 FRANÇAIS (55954)';
@@ -859,15 +863,73 @@
   }
 
   function deleteProclamateur(id) {
-    if (!confirm('Voulez-vous vraiment supprimer ce proclamateur ?')) {
+    if (!confirm('Supprimer ce proclamateur, ses rapports et ses accès à l’assemblée ? Son compte de connexion sera supprimé après synchronisation uniquement s’il n’est associé à aucune autre assemblée.')) {
       return;
     }
 
-    const transaction = db.transaction('proclamateurs', 'readwrite');
-    const store = transaction.objectStore('proclamateurs');
-    const request = store.delete(id);
+    const assemblyId = window.appAuth?.config?.assemblyId;
+    if (assemblyId) {
+      try {
+        const pending = JSON.parse(localStorage.getItem(pendingAccountDeletionKey) || '{}');
+        const memberIds = new Set(Array.isArray(pending[assemblyId]) ? pending[assemblyId].map(String) : []);
+        memberIds.add(String(id));
+        pending[assemblyId] = [...memberIds];
+        localStorage.setItem(pendingAccountDeletionKey, JSON.stringify(pending));
+      } catch (error) {
+        console.error('Impossible de préparer la suppression du compte associé :', error);
+        showToast('Suppression annulée : impossible de préparer le nettoyage du compte en ligne.', 'danger');
+        return;
+      }
+    }
 
-    request.onsuccess = () => {
+    const storeNames = ['proclamateurs', 'detailPredication', 'pionniersAuxiliaire', 'permanentCandidatures', 'groupLeaders']
+      .filter(storeName => db.objectStoreNames.contains(storeName));
+    const transaction = db.transaction(storeNames, 'readwrite');
+    transaction.objectStore('proclamateurs').delete(id);
+    ['pionniersAuxiliaire', 'permanentCandidatures'].forEach(storeName => {
+      if (db.objectStoreNames.contains(storeName)) transaction.objectStore(storeName).delete(id);
+    });
+
+    if (db.objectStoreNames.contains('detailPredication')) {
+      const reportsStore = transaction.objectStore('detailPredication');
+      const reportsRequest = reportsStore.getAll();
+      reportsRequest.onsuccess = () => {
+        reportsRequest.result.forEach(report => {
+          const matchesMember = [report.proclamateurId, report.id]
+            .filter(value => value != null && value !== '')
+            .some(value => {
+              const recordId = String(value);
+              return recordId === String(id) || recordId.replace(/^[^_]+_/, '') === String(id);
+            });
+          if (matchesMember) reportsStore.delete(report.id);
+        });
+      };
+      reportsRequest.onerror = () => transaction.abort();
+    }
+
+    if (db.objectStoreNames.contains('groupLeaders')) {
+      const leadersStore = transaction.objectStore('groupLeaders');
+      const leadersRequest = leadersStore.getAll();
+      leadersRequest.onsuccess = () => {
+        leadersRequest.result.forEach(leader => {
+          const wasLeader = String(leader.leaderId || '') === String(id);
+          const wasAdjoint = String(leader.adjointId || '') === String(id);
+          const hiddenMemberIds = (leader.hiddenMemberIds || []).filter(memberId => String(memberId) !== String(id));
+          if (!wasLeader && !wasAdjoint && hiddenMemberIds.length === (leader.hiddenMemberIds || []).length) return;
+          leadersStore.put({
+            ...leader,
+            leaderId: wasLeader ? '' : leader.leaderId,
+            leaderName: wasLeader ? '' : leader.leaderName,
+            adjointId: wasAdjoint ? '' : leader.adjointId,
+            adjointName: wasAdjoint ? '' : leader.adjointName,
+            hiddenMemberIds
+          });
+        });
+      };
+      leadersRequest.onerror = () => transaction.abort();
+    }
+
+    transaction.oncomplete = () => {
       showToast('Proclamateur supprimé avec succès.', 'success');
       refreshAllLists();
       const currentId = document.getElementById('proclamateurId').value;
@@ -875,8 +937,8 @@
         resetForm();
       }
     };
-
-    request.onerror = () => showToast('Erreur lors de la suppression.', 'danger');
+    transaction.onerror = () => showToast('Erreur lors de la suppression du proclamateur et de ses données locales.', 'danger');
+    transaction.onabort = () => showToast('Suppression annulée : les données associées n’ont pas pu être nettoyées.', 'danger');
   }
 
   function getAllProclamateurs(callback) {

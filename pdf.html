@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172f3d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="app-icon.svg" type="image/svg+xml">
   <title>Fichiers PDF - S-21</title>
   <link href="vendor/bootstrap.min.css" rel="stylesheet">
   <script src="vendor/bootstrap.bundle.js"></script>
@@ -244,7 +247,7 @@
       left:0;
       top:0;
       width:180mm;
-      background:#fff;
+      background:#f1f4f6;
       color:#000;
       z-index:9999;
     }
@@ -257,7 +260,7 @@
       padding:10mm 12mm 10mm 12mm;
       border:0;
       box-shadow:none;
-      background:#fff;
+      background:#f1f4f6;
       page-break-after:avoid;
       break-after:avoid;
       break-inside:avoid;
@@ -291,7 +294,7 @@
       margin: 12mm;
     }
     .s21-page {
-      background: #ffffff;
+      background: #f1f4f6;
       width: min(100%, 180mm);
       max-width: 180mm;
       min-height: 267mm;
@@ -2560,7 +2563,7 @@
 
       const printCss = `
         @page { size: A4 portrait; margin: 12mm; }
-        html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+        html, body { margin: 0; padding: 0; background: #f1f4f6; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         body { font-family: Arial, sans-serif; }
         .s21-page, .s21-export-page {
           display: block !important;
@@ -2573,8 +2576,10 @@
           margin: 0 auto 0 auto !important;
           padding: 10mm 12mm 10mm 12mm !important;
           box-sizing: border-box !important;
-          background: #fff !important;
+          background: #f1f4f6 !important;
           color: #000 !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
           page-break-after: avoid !important;
           break-after: avoid !important;
           page-break-inside: avoid !important;

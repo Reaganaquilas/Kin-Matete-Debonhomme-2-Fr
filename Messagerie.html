@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172f3d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="app-icon.svg" type="image/svg+xml">
   <title>Boîte de messagerie</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="app-theme.css">
   <script src="vendor/supabase.js"></script>
   <script src="auth-config.js"></script>
@@ -12,22 +15,117 @@
   <script src="sync-engine.js"></script>
   <script src="auth-guard.js"></script>
   <style>
-    body { background: #f1f4f6; color: #243746; font-family: "Manrope", "Segoe UI", sans-serif; }
-    .page-wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px; }
-    .card { border: 1px solid #d9e1e6; border-radius: 14px; box-shadow: 0 8px 24px rgba(31,55,68,.06); }
-    .message-body { white-space: pre-wrap; }
-    .report-table td, .report-table th { vertical-align: middle; }
-    .unread { border-left: 4px solid #214b63; }
+    :root {
+      --inbox-ink: #20313d;
+      --inbox-muted: #647581;
+      --inbox-line: #dce5e9;
+      --inbox-primary: #214b63;
+      --inbox-surface: #fff;
+    }
+    body {
+      background: #f3f6f8;
+      color: var(--inbox-ink);
+      font-family: "Manrope", "Segoe UI", sans-serif;
+    }
+    .page-wrap { max-width: 1160px; margin: 0 auto; padding: 30px 20px 56px; }
+    .page-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 30px;
+      border: 0;
+      border-radius: 20px;
+      background: linear-gradient(118deg, #173747 0%, #214b63 62%, #2f6878 100%);
+      box-shadow: 0 16px 36px rgba(23, 55, 71, .18);
+      color: #fff;
+    }
+    .page-hero::after {
+      position: absolute;
+      top: -90px;
+      right: -48px;
+      width: 250px;
+      height: 250px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 50%;
+      box-shadow: 0 0 0 32px rgba(255, 255, 255, .035), 0 0 0 68px rgba(255, 255, 255, .025);
+      content: "";
+      pointer-events: none;
+    }
+    .page-hero > * { position: relative; z-index: 1; }
+    .page-hero h1 { color: #fff !important; font-weight: 800; letter-spacing: -.03em; }
+    .page-hero p { color: rgba(255, 255, 255, .78) !important; }
+    .page-hero .btn { border-color: rgba(255, 255, 255, .42); color: #fff; }
+    .page-hero .btn:hover { border-color: #fff; background: rgba(255, 255, 255, .12); color: #fff; }
+    .card {
+      border: 1px solid var(--inbox-line);
+      border-radius: 16px;
+      background: var(--inbox-surface);
+      box-shadow: 0 8px 24px rgba(31, 55, 68, .055);
+    }
+    #whatsappConsentPanel, #secretaryPanel, #managerPanel, #customMessagePanel { padding: 24px !important; }
+    #whatsappConsentPanel { border-left: 4px solid #83a9b5 !important; }
+    #secretaryPanel, #managerPanel { border-top: 3px solid #d4e5e9 !important; }
+    #customMessagePanel { border-top: 4px solid var(--inbox-primary) !important; }
+    .section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .section-heading h2, #secretaryPanel h2, #managerPanel h2 { color: var(--inbox-primary); font-weight: 800; }
+    .section-heading h2 { letter-spacing: -.015em; }
+    .audience-preview {
+      display: grid;
+      gap: 4px;
+      border: 1px solid #cfe0e5;
+      border-radius: 12px;
+      background: #f3f8fa;
+      padding: 14px 16px;
+    }
+    .audience-preview strong { color: var(--inbox-primary); }
+    .recipient-choice {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      padding: 10px 14px;
+      border: 1px solid var(--inbox-line);
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease;
+    }
+    .recipient-choice:hover { border-color: #9db8c2; background: #f7fafb; }
+    .recipient-choice .form-check-input { flex: 0 0 auto; margin: 0; }
+    #customMessageBody { min-height: 150px; resize: vertical; }
+    .form-text, .text-muted { color: var(--inbox-muted) !important; }
+    .message-body { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+    .report-table { --bs-table-striped-bg: #f7f9fa; }
+    .report-table thead th { position: sticky; top: 0; z-index: 1; background: #edf3f5; color: #354d5a; }
+    .report-table td, .report-table th { padding: 11px 12px; vertical-align: middle; }
+    .unread { border-left: 4px solid var(--inbox-primary); }
+    .message-toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(190px, 260px) auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .message-card { padding: 20px !important; transition: box-shadow .18s ease, transform .18s ease; }
+    .message-card:hover { box-shadow: 0 12px 26px rgba(31, 55, 68, .09); transform: translateY(-1px); }
+    .message-card h3 { color: var(--inbox-primary); font-weight: 800; }
+    .message-card table { font-size: .92rem; }
+    #inboxMessages > p { padding: 28px 18px; border: 1px dashed var(--inbox-line); border-radius: 12px; background: #fff; text-align: center; }
+    @media (max-width: 700px) {
+      .page-wrap { padding: 16px 12px 32px; }
+      .page-hero { padding: 22px 18px; border-radius: 16px; }
+      #whatsappConsentPanel, #secretaryPanel, #managerPanel, #customMessagePanel { padding: 18px !important; }
+      .message-toolbar { grid-template-columns: 1fr; }
+      .message-card { padding: 16px !important; }
+    }
   </style>
 </head>
 <body>
   <main class="page-wrap">
-    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <header class="page-hero d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
       <div>
         <h1 class="h3 text-primary mb-1">Boîte de messagerie</h1>
-        <p class="text-muted mb-0">Rappels de rapports, accusés de réception et suivis de groupe.</p>
+        <p class="text-muted mb-0">Vos rappels, suivis et messages importants, réunis au même endroit.</p>
       </div>
-      <div class="d-flex gap-2">
+      <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-outline-secondary" href="index.html">Accueil</a>
         <button type="button" class="btn btn-outline-primary" id="refreshInboxBtn">Actualiser</button>
       </div>
@@ -105,9 +203,71 @@
       <div id="managerReportStatus" role="status"></div>
     </section>
 
+    <section id="customMessagePanel" class="card p-3 mb-4">
+      <div class="section-heading mb-1">
+        <h2 class="h5 text-primary mb-0">Rédiger un message</h2>
+        <span class="badge rounded-pill text-bg-light border">Un seul texte · plusieurs destinataires</span>
+      </div>
+      <p class="text-muted mb-3">Choisissez une audience active, rédigez une seule fois, puis vérifiez le nombre de destinataires avant l’envoi.</p>
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label for="customMessageGroup" class="form-label">Groupe</label>
+          <select id="customMessageGroup" class="form-select">
+            <option value="">Tous les groupes</option>
+          </select>
+        </div>
+        <div class="col-md-8">
+          <span class="form-label d-block">Inclure</span>
+          <div class="d-flex flex-wrap gap-3">
+            <label class="form-check recipient-choice"><input id="customSendLeaders" class="form-check-input" type="checkbox"> Responsables</label>
+            <label class="form-check recipient-choice"><input id="customSendAdjoints" class="form-check-input" type="checkbox"> Adjoints</label>
+            <label class="form-check recipient-choice"><input id="customSendAllMembers" class="form-check-input" type="checkbox"> Tous les proclamateurs</label>
+          </div>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label for="customMessageMember" class="form-label">Proclamateur précis</label>
+        <select id="customMessageMember" class="form-select">
+          <option value="">Choisir un proclamateur</option>
+        </select>
+        <div class="form-text">Le choix d’un membre précis s’ajoute à l’audience et ne crée pas de doublon.</div>
+      </div>
+      <div class="mb-3">
+        <label for="customMessageTitle" class="form-label">Objet</label>
+        <input id="customMessageTitle" class="form-control" maxlength="160" placeholder="Objet du message">
+      </div>
+      <div class="mb-3">
+        <label for="customMessageBody" class="form-label">Message unique</label>
+        <textarea id="customMessageBody" class="form-control" rows="5" maxlength="5000" placeholder="Saisissez votre message ici"></textarea>
+        <div class="d-flex justify-content-end"><small id="customMessageBodyCount" class="form-text">0 / 5000</small></div>
+      </div>
+      <div id="customRecipientPreview" class="audience-preview mb-3" role="status" aria-live="polite">
+        <strong>Audience : 0 personne</strong><div class="small text-muted">Choisissez un groupe et au moins un type de destinataire.</div>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <button id="sendCustomMessageBtn" type="button" class="btn btn-primary px-4" disabled>Envoyer le message</button>
+        <span id="customMessageStatus" class="small text-muted" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
     <section aria-labelledby="messagesTitle">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 id="messagesTitle" class="h5 mb-0">Mes messages <span id="unreadBadge" class="badge bg-warning text-dark" hidden>0</span></h2>
+      <div class="section-heading mb-3">
+        <h2 id="messagesTitle" class="h5 mb-0">Boîte de réception <span id="unreadBadge" class="badge rounded-pill bg-warning text-dark" hidden>0</span></h2>
+        <span id="messageCount" class="small text-muted"></span>
+      </div>
+      <div class="message-toolbar mb-3">
+        <label class="visually-hidden" for="messageSearch">Rechercher dans les messages</label>
+        <input id="messageSearch" type="search" class="form-control" placeholder="Rechercher un message…">
+        <label class="visually-hidden" for="messageFilter">Filtrer les messages</label>
+        <select id="messageFilter" class="form-select">
+          <option value="all">Tous les messages</option>
+          <option value="unread">Non lus</option>
+          <option value="rappel_rapport">Rappels de rapports</option>
+          <option value="rapport_groupe">Suivis de groupe</option>
+          <option value="suivi_pastoral">Suivi pastoral</option>
+          <option value="message_personnel">Messages reçus</option>
+        </select>
+        <button type="button" id="clearMessageSearchBtn" class="btn btn-outline-secondary">Effacer</button>
       </div>
       <div id="inboxMessages" aria-live="polite"><p class="text-muted">Chargement des messages…</p></div>
     </section>
@@ -120,12 +280,17 @@
       let access = window.appAuthAccess?.getCached?.() || null;
       let inboxChannel = null;
       let reportChannel = null;
+      let localSyncChannel = null;
       let reportRows = { people: [], reports: [], groupLeaders: [], secretaryPhone: '' };
       let reminderStatuses = new Map();
       let managerGroups = [];
       let manualWhatsappQueue = [];
       let manualWhatsappIndex = 0;
       let manualWhatsappCurrent = null;
+      let customRecipients = [];
+      let inboxMessages = [];
+      let recipientRequestVersion = 0;
+      let messageLoadError = '';
 
       const $ = id => document.getElementById(id);
       const isSecretary = () => ['owner', 'coordinateur', 'secretaire', 'responsable_predication'].includes(access?.role);
@@ -234,32 +399,67 @@
 
       function renderMessages(messages) {
         const container = $('inboxMessages');
+        if (messageLoadError) {
+          container.replaceChildren();
+          const error = document.createElement('p');
+          error.className = 'alert alert-warning mb-3';
+          error.textContent = messageLoadError;
+          container.appendChild(error);
+          $('messageCount').textContent = '';
+          return;
+        }
         const unread = messages.filter(message => !message.read_at).length;
         $('unreadBadge').hidden = unread === 0;
         $('unreadBadge').textContent = String(unread);
+        const query = $('messageSearch').value.trim().toLocaleLowerCase('fr');
+        const filter = $('messageFilter').value;
+        const filteredMessages = messages.filter(message => {
+          if (filter === 'unread' && message.read_at) return false;
+          if (filter !== 'all' && filter !== 'unread' && message.category !== filter) return false;
+          if (!query) return true;
+          return `${message.title || ''} ${message.body || ''}`.toLocaleLowerCase('fr').includes(query);
+        });
+        $('messageCount').textContent = filteredMessages.length === messages.length
+          ? `${messages.length} message(s)`
+          : `${filteredMessages.length} sur ${messages.length} message(s)`;
         container.replaceChildren();
-        if (!messages.length) {
+        if (!filteredMessages.length) {
           const empty = document.createElement('p');
           empty.className = 'text-muted';
-          empty.textContent = 'Aucun message pour le moment.';
+          empty.textContent = messages.length
+            ? 'Aucun message ne correspond à ces filtres.'
+            : 'Aucun message pour le moment.';
           container.appendChild(empty);
           return;
         }
 
-        messages.forEach(message => {
+        filteredMessages.forEach(message => {
           const article = document.createElement('article');
-          article.className = `card p-3 mb-3${message.read_at ? '' : ' unread'}`;
+          article.className = `card message-card p-3 mb-3${message.read_at ? '' : ' unread'}`;
           const heading = document.createElement('div');
           heading.className = 'd-flex flex-wrap justify-content-between gap-2 mb-2';
           const title = document.createElement('h3');
           title.className = 'h6 text-primary mb-0';
           title.textContent = message.title;
+          const category = document.createElement('span');
+          category.className = 'badge rounded-pill text-bg-light border';
+          category.textContent = ({
+            rapport_personnel: 'Rapport personnel',
+            rapport_groupe: 'Suivi de groupe',
+            rapport_recu: 'Rapport reçu',
+            rappel_rapport: 'Rappel de rapport',
+            suivi_pastoral: 'Suivi pastoral',
+            message_personnel: 'Message'
+          })[message.category] || 'Message';
           const date = document.createElement('small');
           date.className = 'text-muted';
           date.textContent = message.created_at
             ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(message.created_at))
             : '';
-          heading.append(title, date);
+          const metadata = document.createElement('div');
+          metadata.className = 'd-flex flex-wrap align-items-center gap-2';
+          metadata.append(category, date);
+          heading.append(title, metadata);
           const body = document.createElement('p');
           body.className = 'message-body mb-2';
           body.textContent = message.body;
@@ -315,7 +515,9 @@
 
       async function loadMessages() {
         if (!client || !assemblyId) {
-          $('inboxMessages').textContent = 'La messagerie nécessite une connexion à Supabase.';
+          inboxMessages = [];
+          messageLoadError = 'La messagerie nécessite une connexion à Supabase.';
+          renderMessages(inboxMessages);
           return;
         }
         const { data, error } = await client
@@ -324,8 +526,15 @@
           .eq('assembly_id', assemblyId)
           .order('created_at', { ascending: false })
           .limit(150);
-        if (error) return showError($('inboxMessages'), error);
-        renderMessages(data || []);
+        if (error) {
+          inboxMessages = [];
+          messageLoadError = `Impossible de charger les messages : ${error.message || error}`;
+          renderMessages(inboxMessages);
+          return;
+        }
+        messageLoadError = '';
+        inboxMessages = data || [];
+        renderMessages(inboxMessages);
       }
 
       async function markRead(id) {
@@ -334,6 +543,174 @@
           target_message_id: id
         });
         if (error) return showError($('inboxMessages'), error);
+        await loadMessages();
+      }
+
+      async function loadCustomRecipients() {
+        if (!client || !assemblyId) {
+          clearCustomRecipients();
+          $('customMessageStatus').textContent = 'La messagerie nécessite une connexion à Supabase.';
+          return;
+        }
+        const requestVersion = ++recipientRequestVersion;
+        const { data, error } = await client.rpc('list_assembly_message_recipients', {
+          target_assembly_id: assemblyId
+        });
+        if (requestVersion !== recipientRequestVersion) return;
+        if (error) {
+          clearCustomRecipients();
+          $('customMessageStatus').textContent = `Impossible de charger les destinataires : ${error.message || error}`;
+          return;
+        }
+        customRecipients = Array.isArray(data) ? data : [];
+        const groups = [...new Set(customRecipients
+          .map(recipient => String(recipient.group_name || '').trim())
+          .filter(Boolean))]
+          .sort((left, right) => left.localeCompare(right, 'fr', { sensitivity: 'base' }));
+        const groupSelect = $('customMessageGroup');
+        const previousGroup = groupSelect.value;
+        groupSelect.replaceChildren();
+        const allGroups = document.createElement('option');
+        allGroups.value = '';
+        allGroups.textContent = 'Tous les groupes';
+        groupSelect.appendChild(allGroups);
+        groups.forEach(groupName => {
+          const option = document.createElement('option');
+          option.value = groupName;
+          option.textContent = groupName;
+          groupSelect.appendChild(option);
+        });
+        if (groups.includes(previousGroup)) groupSelect.value = previousGroup;
+        populateCustomMemberSelect();
+        updateCustomRecipientPreview();
+      }
+
+      function clearCustomRecipients() {
+        customRecipients = [];
+        $('customSendLeaders').checked = false;
+        $('customSendAdjoints').checked = false;
+        $('customSendAllMembers').checked = false;
+        $('customMessageGroup').replaceChildren();
+        const allGroups = document.createElement('option');
+        allGroups.value = '';
+        allGroups.textContent = 'Tous les groupes';
+        $('customMessageGroup').appendChild(allGroups);
+        $('customMessageMember').replaceChildren();
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = 'Choisir un proclamateur';
+        $('customMessageMember').appendChild(placeholder);
+        updateCustomRecipientPreview();
+      }
+
+      function populateCustomMemberSelect() {
+        const groupName = $('customMessageGroup').value;
+        const previousMember = $('customMessageMember').value;
+        const members = customRecipients
+          .filter(recipient => !groupName || recipient.group_name === groupName)
+          .sort((left, right) => String(left.name || '').localeCompare(String(right.name || ''), 'fr', { sensitivity: 'base' }));
+        const select = $('customMessageMember');
+        select.replaceChildren();
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = 'Choisir un proclamateur';
+        select.appendChild(placeholder);
+        members.forEach(member => {
+          const option = document.createElement('option');
+          option.value = member.user_id || '';
+          option.textContent = member.name || 'Proclamateur';
+          if (!member.user_id) option.disabled = true;
+          select.appendChild(option);
+        });
+        if ([...select.options].some(option => option.value === previousMember)) select.value = previousMember;
+        updateCustomRecipientPreview();
+      }
+
+      function getCustomRecipientIds() {
+        const groupName = $('customMessageGroup').value;
+        const recipientIds = new Set();
+        customRecipients.forEach(recipient => {
+          if (groupName && recipient.group_name !== groupName) return;
+          if ($('customSendLeaders').checked && recipient.is_leader) recipientIds.add(recipient.user_id);
+          if ($('customSendAdjoints').checked && recipient.is_adjoint) recipientIds.add(recipient.user_id);
+          if ($('customSendAllMembers').checked) recipientIds.add(recipient.user_id);
+        });
+        if (customRecipients.some(recipient => recipient.user_id === $('customMessageMember').value)) {
+          recipientIds.add($('customMessageMember').value);
+        }
+        return [...recipientIds].filter(Boolean);
+      }
+
+      function updateCustomRecipientPreview() {
+        const recipientIds = getCustomRecipientIds();
+        const selected = new Set(recipientIds);
+        const names = customRecipients
+          .filter(recipient => selected.has(recipient.user_id))
+          .map(recipient => recipient.name)
+          .filter(Boolean);
+        const preview = $('customRecipientPreview');
+        preview.replaceChildren();
+        const heading = document.createElement('strong');
+        heading.textContent = `Audience : ${recipientIds.length} personne${recipientIds.length === 1 ? '' : 's'}`;
+        const detail = document.createElement('div');
+        detail.className = 'small text-muted';
+        const scope = $('customMessageGroup').value || 'tous les groupes';
+        detail.textContent = recipientIds.length
+          ? `${scope} · ${names.slice(0, 5).join(', ')}${names.length > 5 ? ` et ${names.length - 5} autre(s)` : ''}`
+          : 'Choisissez un groupe et au moins un type de destinataire.';
+        preview.append(heading, detail);
+        $('sendCustomMessageBtn').disabled = !recipientIds.length
+          || !$('customMessageTitle').value.trim()
+          || !$('customMessageBody').value.trim()
+          || !client
+          || !assemblyId;
+      }
+
+      async function sendCustomMessage() {
+        if (!client || !assemblyId) {
+          $('customMessageStatus').textContent = 'La messagerie nécessite une connexion à Supabase.';
+          return;
+        }
+        const title = $('customMessageTitle').value.trim();
+        const body = $('customMessageBody').value.trim();
+        if (!title) {
+          $('customMessageStatus').textContent = 'Saisissez un objet.';
+          $('customMessageTitle').focus();
+          return;
+        }
+        if (!body) {
+          $('customMessageStatus').textContent = 'Saisissez le message à envoyer.';
+          $('customMessageBody').focus();
+          return;
+        }
+        const recipients = getCustomRecipientIds();
+        if (!recipients.length) {
+          $('customMessageStatus').textContent = 'Sélectionnez au moins un destinataire.';
+          return;
+        }
+        if (recipients.length >= 15 && !window.confirm(`Ce message sera envoyé à ${recipients.length} personnes. Continuer ?`)) return;
+        const button = $('sendCustomMessageBtn');
+        button.disabled = true;
+        $('customMessageStatus').textContent = 'Envoi en cours…';
+        const { data, error } = await client.rpc('send_assembly_custom_message', {
+          target_assembly_id: assemblyId,
+          target_recipient_user_ids: recipients,
+          target_title: title,
+          target_body: body
+        });
+        if (error) {
+          $('customMessageStatus').textContent = `Erreur : ${error.message || error}`;
+        } else {
+          const sentCount = typeof data?.sent === 'number' ? data.sent : recipients.length;
+          $('customMessageStatus').textContent = `Message envoyé à ${sentCount} destinataire(s).`;
+          $('customMessageBody').value = '';
+          $('customSendLeaders').checked = false;
+          $('customSendAdjoints').checked = false;
+          $('customSendAllMembers').checked = false;
+          $('customMessageMember').value = '';
+          $('customMessageBodyCount').textContent = '0 / 5000';
+        }
+        updateCustomRecipientPreview();
         await loadMessages();
       }
 
@@ -352,6 +729,15 @@
         const missing = rows.filter(row => !row.report).length;
         const reminderPending = rows.filter(row => !row.report && !reminderStatuses.get(String(row.person.record_id))?.reminderSent).length;
         body.replaceChildren();
+        if (!rows.length) {
+          const emptyRow = document.createElement('tr');
+          const emptyCell = document.createElement('td');
+          emptyCell.colSpan = 5;
+          emptyCell.className = 'text-muted text-center py-4';
+          emptyCell.textContent = 'Aucun proclamateur actif à afficher pour cette sélection.';
+          emptyRow.appendChild(emptyCell);
+          body.appendChild(emptyRow);
+        }
         rows.forEach(({ person, report }) => {
           const tr = document.createElement('tr');
           const name = document.createElement('td');
@@ -700,6 +1086,8 @@
         }
         $('reportStatusMessage').textContent = 'Chargement du suivi…';
         $('sendReminderBtn').disabled = true;
+        reportRows = { people: [], reports: [], groupLeaders: [], secretaryPhone: '' };
+        renderReportStatus();
         const [peopleResult, reportsResult, leadersResult] = await Promise.all([
           client.from('app_sync_records').select('record_id,payload').eq('assembly_id', assemblyId)
             .eq('database_name', 'ProclamateursDB').eq('store_name', 'proclamateurs').is('deleted_at', null),
@@ -809,13 +1197,21 @@
         }
       }
 
+      function subscribeLocalSync() {
+        if (!('BroadcastChannel' in window) || localSyncChannel) return;
+        localSyncChannel = new BroadcastChannel('assemblee-local-sync');
+        localSyncChannel.addEventListener('message', event => {
+          if (event.data?.type !== 'sync-success') return;
+          refreshPage();
+        });
+      }
+
       function subscribeRealtime() {
         if (!client || !assemblyId) {
           unsubscribeRealtime();
           return;
         }
-        const needsReportChannel = isSecretary();
-        if (inboxChannel && (!needsReportChannel || reportChannel)) return;
+        if (inboxChannel && reportChannel) return;
         unsubscribeRealtime();
 
         inboxChannel = window.appRealtimeManager?.ensureChannel(`inbox-page-${assemblyId}`, channel => {
@@ -827,21 +1223,28 @@
           }, () => loadMessages());
         }, { client });
 
-        if (needsReportChannel) {
-          reportChannel = window.appRealtimeManager?.ensureChannel(`inbox-reports-${assemblyId}`, channel => {
-            channel.on('postgres_changes', {
-              event: '*',
-              schema: 'public',
-              table: 'app_sync_records',
-              filter: `assembly_id=eq.${assemblyId}`
-            }, payload => {
-              if (['proclamateurs', 'detailPredication'].includes(payload.new?.store_name)) {
-                loadReportStatus();
-                loadMessages();
-              }
-            });
-          }, { client });
-        }
+        reportChannel = window.appRealtimeManager?.ensureChannel(`inbox-reports-${assemblyId}`, channel => {
+          channel.on('postgres_changes', {
+            event: '*',
+            schema: 'public',
+            table: 'app_sync_records',
+            filter: `assembly_id=eq.${assemblyId}`
+          }, payload => {
+            const record = payload.new?.store_name ? payload.new : payload.old;
+            const storeName = record?.store_name;
+            if (['proclamateurs', 'groupLeaders'].includes(storeName)) loadCustomRecipients();
+            if (isSecretary() && ['proclamateurs', 'detailPredication', 'groupLeaders'].includes(storeName)) {
+              loadReportStatus();
+            }
+          });
+        }, { client });
+      }
+
+      async function refreshPage() {
+        const refreshes = [loadMessages(), loadCustomRecipients()];
+        if (isSecretary()) refreshes.push(loadReportStatus());
+        else refreshes.push(loadManagerGroups());
+        await Promise.all(refreshes);
       }
 
       function initialize() {
@@ -849,7 +1252,7 @@
         $('reportMonth').value = defaultReportMonth();
         $('managerReportMonth').value = defaultReportMonth();
         $('secretaryPanel').hidden = !isSecretary();
-        $('refreshInboxBtn').addEventListener('click', loadMessages);
+        $('refreshInboxBtn').addEventListener('click', refreshPage);
         $('loadReportStatusBtn').addEventListener('click', loadReportStatus);
         $('reportMonth').addEventListener('change', loadReportStatus);
         $('reportGroup').addEventListener('change', () => {
@@ -864,21 +1267,56 @@
         $('manualWhatsappBtn').addEventListener('click', prepareManualWhatsappReminders);
         $('manualWhatsappNextBtn').addEventListener('click', handleManualWhatsappQueueAction);
         $('saveWhatsappConsentBtn').addEventListener('click', saveWhatsappConsent);
+        $('customMessageGroup').addEventListener('change', populateCustomMemberSelect);
+        ['customSendLeaders', 'customSendAdjoints', 'customSendAllMembers', 'customMessageMember'].forEach(id => {
+          $(id).addEventListener('change', updateCustomRecipientPreview);
+        });
+        ['customMessageTitle', 'customMessageBody'].forEach(id => {
+          $(id).addEventListener('input', updateCustomRecipientPreview);
+        });
+        $('customMessageBody').addEventListener('input', event => {
+          $('customMessageBodyCount').textContent = `${event.target.value.length} / 5000`;
+        });
+        $('messageSearch').addEventListener('input', () => renderMessages(inboxMessages));
+        $('messageFilter').addEventListener('change', () => renderMessages(inboxMessages));
+        $('clearMessageSearchBtn').addEventListener('click', () => {
+          $('messageSearch').value = '';
+          $('messageFilter').value = 'all';
+          renderMessages(inboxMessages);
+          $('messageSearch').focus();
+        });
+        $('sendCustomMessageBtn').addEventListener('click', sendCustomMessage);
         window.addEventListener('app-access-ready', event => {
           access = event.detail || access;
           $('secretaryPanel').hidden = !isSecretary();
+          loadCustomRecipients();
           loadWhatsappConsent();
           if (isSecretary()) loadReportStatus();
           else loadManagerGroups();
         });
+        window.addEventListener('app-sync-updated', event => {
+          if (event.detail?.database_name === 'ProclamateursDB'
+            && ['proclamateurs', 'groupLeaders'].includes(event.detail?.store_name)) {
+            loadCustomRecipients();
+            if (isSecretary()) loadReportStatus();
+          }
+        });
+        window.addEventListener('online', refreshPage);
         subscribeRealtime();
+        subscribeLocalSync();
         loadWhatsappConsent();
         loadMessages();
+        loadCustomRecipients();
         if (isSecretary()) loadReportStatus();
         else loadManagerGroups();
       }
 
       window.addEventListener('DOMContentLoaded', initialize);
+      window.addEventListener('pagehide', () => {
+        unsubscribeRealtime();
+        localSyncChannel?.close();
+        localSyncChannel = null;
+      }, { once: true });
     })();
   </script>
 </body>

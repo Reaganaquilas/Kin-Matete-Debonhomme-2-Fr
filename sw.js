@@ -1,14 +1,34 @@
-const CACHE_NAME = 'assemblee-cache-v8';
+const CACHE_NAME = 'assemblee-cache-v10';
 const APP_SHELL = [
   './',
   './index.html',
+  './manifest.webmanifest',
+  './app-icon.svg',
+  './Assemblee.html',
+  './assistance.html',
+  './attention-pastorale.html',
+  './debonhomme2fr.html',
+  './groupes.html',
   './Messagerie.html',
+  './pdf.html',
+  './pionnier_encourager.html',
+  './Programmation.html',
+  './Proclamateurs.html',
+  './Rapports.html',
+  './Souscription.html',
   './connexion.html',
   './auth-config.js',
   './auth-guard.js',
   './realtime-manager.js',
   './sync-engine.js',
-  './app-theme.css'
+  './app-theme.css',
+  './vendor/bootstrap.min.css',
+  './vendor/bootstrap.bundle.js',
+  './vendor/chart.js',
+  './vendor/html2pdf.bundle.js',
+  './vendor/jspdf.umd.min.js',
+  './vendor/supabase.js',
+  './vendor/xlsx.full.min.js'
 ];
 
 self.addEventListener('install', (event) => {

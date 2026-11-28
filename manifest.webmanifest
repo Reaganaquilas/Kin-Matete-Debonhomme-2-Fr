@@ -1,0 +1,19 @@
+{
+  "name": "Assemblée locale de Kin Matete",
+  "short_name": "Kin Matete",
+  "description": "Espace local et synchronisé de suivi de l’assemblée",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f4f6",
+  "theme_color": "#172f3d",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

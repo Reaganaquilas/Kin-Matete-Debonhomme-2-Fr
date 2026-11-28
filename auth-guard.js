@@ -36,6 +36,24 @@
     try { return JSON.parse(localStorage.getItem(accessKey()) || 'null'); } catch (_) { return null; }
   }
 
+  function cacheAccessTimestampKey() {
+    return `assemblee-access-updated-${window.appAuth.config.assemblyId}`;
+  }
+
+  function isCachedAccessExpired() {
+    const updatedAt = Number(localStorage.getItem(cacheAccessTimestampKey()) || 0);
+    const offlineAccessLifetime = 7 * 24 * 60 * 60 * 1000;
+    return !updatedAt || Date.now() - updatedAt > offlineAccessLifetime;
+  }
+
+  function clearCachedAccess() {
+    localStorage.removeItem('assemblee-offline-access');
+    localStorage.removeItem('assemblee-offline-email');
+    localStorage.removeItem(accessKey());
+    localStorage.removeItem(cacheAccessTimestampKey());
+    localStorage.removeItem(cacheAccessTimestampKey());
+  }
+
   function applyMenuPermissions(access) {
     document.querySelectorAll('[data-page]').forEach(link => {
       const allowed = ['owner', 'coordinateur', 'secretaire'].includes(access.role)
@@ -130,17 +148,36 @@
     return /connexion\.html$/i.test(window.location.pathname);
   }
 
+  function allowCachedAccess() {
+    const access = readCachedAccess();
+    const offlineAuthorized = localStorage.getItem('assemblee-offline-access') === '1';
+    if (isCachedAccessExpired()) {
+      clearCachedAccess();
+      return false;
+    }
+    if (!offlineAuthorized || !access || !['owner', 'coordinateur', 'secretaire', 'proclamateur', 'assistant', 'ancien', 'responsable_predication'].includes(access.role)) {
+      return false;
+    }
+    applyMenuPermissions(access);
+    showAccessStatus(access);
+    if (!hasPageAccess(access, currentPage())) {
+      denyPage();
+      return false;
+    }
+    document.documentElement.style.visibility = '';
+    return true;
+  }
+
   async function protectPage() {
     if (isLoginPage()) return;
     document.documentElement.style.visibility = 'hidden';
-    localStorage.removeItem('assemblee-offline-access');
 
     const configured = window.appAuth?.validate
       ? await window.appAuth.validate()
       : Boolean(window.appAuth?.configured && window.appAuth.client);
 
     if (!configured || !window.appAuth?.client) {
-      if (!isLoginPage()) window.location.replace('connexion.html');
+      if (!allowCachedAccess() && !isLoginPage()) window.location.replace('connexion.html');
       return;
     }
 
@@ -149,17 +186,19 @@
       const { data, error } = await window.appAuth.client.auth.getSession();
       if (error) throw error;
       if (!data.session) {
-        localStorage.removeItem('assemblee-offline-email');
-        localStorage.removeItem(accessKey());
-        window.location.replace('connexion.html');
+        if (!allowCachedAccess()) {
+          localStorage.removeItem('assemblee-offline-email');
+          localStorage.removeItem('assemblee-offline-access');
+          localStorage.removeItem(accessKey());
+          window.location.replace('connexion.html');
+        }
         return;
       }
 
       showUserIdentity(data.session.user);
       access = await loadAccess(data.session.user.id);
       if (!access) {
-        localStorage.removeItem('assemblee-offline-email');
-        localStorage.removeItem(accessKey());
+        clearCachedAccess();
         try {
           await window.appAuth.client.auth.signOut({ scope: 'local' });
         } catch (signOutError) {
@@ -170,6 +209,8 @@
         return;
       }
       localStorage.setItem('assemblee-offline-email', data.session.user?.email || '');
+      localStorage.setItem('assemblee-offline-access', '1');
+      localStorage.setItem(cacheAccessTimestampKey(), String(Date.now()));
       cacheAccess(access);
       applyMenuPermissions(access);
       showAccessStatus(access);
@@ -179,7 +220,7 @@
       }
     } catch (error) {
       console.error('Vérification des droits membre impossible :', error);
-      window.location.replace('connexion.html');
+      if (!allowCachedAccess()) window.location.replace('connexion.html');
       return;
     }
     document.documentElement.style.visibility = '';
@@ -188,10 +229,8 @@
       logoutButton.addEventListener('click', async event => {
         event.preventDefault();
         logoutButton.setAttribute('aria-busy', 'true');
-        localStorage.removeItem('assemblee-offline-access');
-        localStorage.removeItem('assemblee-offline-email');
+        clearCachedAccess();
         localStorage.removeItem('assemblee-user-name');
-        localStorage.removeItem(accessKey());
         clearAuthSession();
         try {
           await Promise.race([

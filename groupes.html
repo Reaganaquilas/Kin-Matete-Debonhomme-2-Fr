@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172f3d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="app-icon.svg" type="image/svg+xml">
   <title>Groupes de prédication</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="app-theme.css">
   <style>
     :root { --primary: #214b63; --border: #d9e1e6; --text: #243746; --muted: #687984; }
@@ -292,8 +295,8 @@
       if (adjoint) remaining.splice(remaining.indexOf(adjoint), 1);
       remaining.sort((a, b) => memberName(a).localeCompare(memberName(b), 'fr', { sensitivity: 'base' }));
       return [
-        { name: saved.leaderName || (leader ? memberName(leader) : ''), role: 'Responsable', member: leader },
-        { name: saved.adjointName || (adjoint ? memberName(adjoint) : ''), role: 'Responsable adjoint', member: adjoint },
+        { name: leader ? memberName(leader) : '', role: 'Responsable', member: leader },
+        { name: adjoint ? memberName(adjoint) : '', role: 'Responsable adjoint', member: adjoint },
         ...remaining.map(member => ({ name: memberName(member), role: '', member }))
       ].filter(entry => entry.name);
     }
@@ -556,8 +559,16 @@
     $('saveLeaders').addEventListener('click', saveLeaders);
     $('scheduleForm').addEventListener('submit', saveSchedule);
     window.addEventListener('app-sync-updated', event => {
-      if (event.detail?.database_name === 'ProclamateursDB' && event.detail?.store_name === 'groupLeaders') loadGroups();
+      if (event.detail?.database_name === 'ProclamateursDB'
+        && ['proclamateurs', 'groupLeaders'].includes(event.detail?.store_name)) loadGroups();
     });
+    if ('BroadcastChannel' in window) {
+      const localSyncChannel = new BroadcastChannel('assemblee-local-sync');
+      localSyncChannel.addEventListener('message', event => {
+        if (event.data?.type === 'sync-success') loadGroups();
+      });
+      window.addEventListener('pagehide', () => localSyncChannel.close(), { once: true });
+    }
     window.addEventListener('DOMContentLoaded', loadGroups, { once: true });
   </script>
 </body>
