@@ -3,3 +3,15 @@ verify_jwt = true
 
 [functions.whatsapp-webhook]
 verify_jwt = false
+
+[functions.request-password-reset]
+verify_jwt = false
+
+[functions.review-password-reset]
+verify_jwt = true
+
+[functions.delete-removed-member-accounts]
+verify_jwt = true
+
+[functions.auth-send-email]
+verify_jwt = false
