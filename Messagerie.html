@@ -235,7 +235,7 @@
       .manual-whatsapp-option { align-items: center; }
       #customRecipientPreview, #customMessageStatus { min-width: 0; overflow-wrap: anywhere; }
       #manualWhatsappAudiencePreview, #manualWhatsappStatus { min-width: 0; overflow-wrap: anywhere; }
-      #sendCustomMessageBtn { width: 100%; }
+      #sendCustomMessageBtn, #prepareCustomWhatsappBtn { width: 100%; }
     }
   </style>
 </head>
@@ -375,11 +375,11 @@
 
     <details id="customMessagePanel" class="card mb-4 composer-disclosure">
       <summary>
-        <span><strong>Écrire un message dans l’application</strong><small class="inbox-category-copy">Un texte modifiable · plusieurs destinataires</small></span>
+        <span><strong>Écrire un message</strong><small class="inbox-category-copy">Un texte modifiable · plusieurs destinataires</small></span>
         <span class="badge rounded-pill text-bg-light border">Boîte de réception</span>
       </summary>
       <div class="composer-content">
-      <p class="text-muted mb-3">Ce message est envoyé dans l’application. Pour les rappels de rapport par WhatsApp, utilisez les trois audiences ci-dessus.</p>
+      <p class="text-muted mb-3">Choisissez l’envoi dans la boîte de réception de l’application ou préparez les conversations WhatsApp. Pour WhatsApp, vous devrez confirmer l’envoi dans chaque conversation.</p>
       <div class="mb-3">
         <button id="prepareManagerMessageBtn" type="button" class="btn btn-outline-primary">Rédiger un message aux responsables et adjoints</button>
         <div class="form-text">Prépare un texte commun modifiable et sélectionne les responsables et adjoints de tous les groupes. Vérifiez les noms affichés avant l’envoi.</div>
@@ -420,8 +420,13 @@
         <strong>Audience : 0 personne</strong><div class="small text-muted">Choisissez un groupe et au moins un type de destinataire.</div>
       </div>
       <div class="d-flex flex-wrap align-items-center gap-2">
-        <button id="sendCustomMessageBtn" type="button" class="btn btn-primary px-4" disabled>Envoyer le message</button>
+        <button id="sendCustomMessageBtn" type="button" class="btn btn-primary px-4" disabled>Envoyer dans l’application</button>
+        <button id="prepareCustomWhatsappBtn" type="button" class="btn btn-outline-success px-4" disabled>Préparer WhatsApp</button>
         <span id="customMessageStatus" class="small text-muted" role="status" aria-live="polite"></span>
+      </div>
+      <div class="mt-2">
+        <span id="customWhatsappStatus" class="small text-muted" role="status" aria-live="polite"></span>
+        <button id="customWhatsappNextBtn" type="button" class="btn btn-sm btn-success mt-2" hidden></button>
       </div>
       </div>
     </details>
@@ -465,6 +470,12 @@
       let manualWhatsappQueue = [];
       let manualWhatsappIndex = 0;
       let manualWhatsappCurrent = null;
+      let customWhatsappQueue = [];
+      let customWhatsappIndex = 0;
+      let customWhatsappCurrent = null;
+      let customWhatsappActive = false;
+      let customWhatsappSkipped = 0;
+      let customInAppSent = false;
       let reportDataReady = false;
       let customRecipients = [];
       let inboxMessages = [];
@@ -536,6 +547,16 @@
         manualWhatsappCurrent = null;
         $('manualWhatsappNextBtn').hidden = true;
         $('manualWhatsappStatus').textContent = '';
+      }
+
+      function resetCustomWhatsappQueue() {
+        customWhatsappQueue = [];
+        customWhatsappIndex = 0;
+        customWhatsappCurrent = null;
+        customWhatsappActive = false;
+        customWhatsappSkipped = 0;
+        $('customWhatsappNextBtn').hidden = true;
+        $('customWhatsappStatus').textContent = '';
       }
 
       function defaultReportMonth() {
@@ -893,10 +914,12 @@
       function updateCustomRecipientPreview() {
         const recipientIds = getCustomRecipientIds();
         const selected = new Set(recipientIds);
-        const names = customRecipients
-          .filter(recipient => selected.has(recipient.user_id))
+        const selectedRecipients = customRecipients
+          .filter(recipient => selected.has(recipient.user_id));
+        const names = selectedRecipients
           .map(recipient => recipient.name)
           .filter(Boolean);
+        const whatsappCount = selectedRecipients.filter(recipient => normalizePhone(recipient.phone)).length;
         const preview = $('customRecipientPreview');
         preview.replaceChildren();
         const heading = document.createElement('strong');
@@ -905,14 +928,16 @@
         detail.className = 'small text-muted';
         const scope = $('customMessageGroup').value || 'tous les groupes';
         detail.textContent = recipientIds.length
-          ? `${scope} · ${names.slice(0, 5).join(', ')}${names.length > 5 ? ` et ${names.length - 5} autre(s)` : ''}`
+          ? `${scope} · ${names.slice(0, 5).join(', ')}${names.length > 5 ? ` et ${names.length - 5} autre(s)` : ''} · ${whatsappCount} numéro(s) WhatsApp valide(s)`
           : 'Choisissez un groupe et au moins un type de destinataire.';
         preview.append(heading, detail);
-        $('sendCustomMessageBtn').disabled = !recipientIds.length
-          || !$('customMessageTitle').value.trim()
-          || !$('customMessageBody').value.trim()
-          || !client
-          || !assemblyId;
+        const messageReady = Boolean(recipientIds.length
+          && $('customMessageTitle').value.trim()
+          && $('customMessageBody').value.trim()
+          && client
+          && assemblyId);
+        $('sendCustomMessageBtn').disabled = !messageReady || customWhatsappActive || customInAppSent;
+        $('prepareCustomWhatsappBtn').disabled = !messageReady || !whatsappCount || customWhatsappActive;
       }
 
       async function sendCustomMessage() {
@@ -920,6 +945,7 @@
           $('customMessageStatus').textContent = 'La messagerie nécessite une connexion à Supabase.';
           return;
         }
+        if (customInAppSent || customWhatsappActive) return;
         const title = $('customMessageTitle').value.trim();
         const body = $('customMessageBody').value.trim();
         if (!title) {
@@ -951,19 +977,79 @@
           $('customMessageStatus').textContent = `Erreur : ${error.message || error}`;
         } else {
           const sentCount = typeof data?.sent === 'number' ? data.sent : recipients.length;
-          $('customMessageStatus').textContent = `Message envoyé à ${sentCount} destinataire(s).`;
-          $('customMessageBody').value = '';
-          $('customSendLeaders').checked = false;
-          $('customSendAdjoints').checked = false;
-          $('customSendAllMembers').checked = false;
-          $('customMessageMember').value = '';
-          $('customMessageBodyCount').textContent = '0 / 5000';
+          customInAppSent = true;
+          $('customMessageStatus').textContent = `Message envoyé dans l’application à ${sentCount} destinataire(s). Le texte est conservé si vous souhaitez aussi le préparer pour WhatsApp.`;
         }
         updateCustomRecipientPreview();
         await loadMessages();
       }
 
+      function prepareCustomWhatsappMessages() {
+        const title = $('customMessageTitle').value.trim();
+        const body = $('customMessageBody').value.trim();
+        if (!title || !body) {
+          $('customWhatsappStatus').textContent = 'Saisissez un objet et un message avant de préparer WhatsApp.';
+          return;
+        }
+        const selectedIds = new Set(getCustomRecipientIds());
+        const selectedRecipients = customRecipients.filter(recipient => selectedIds.has(recipient.user_id));
+        const queue = selectedRecipients.flatMap(recipient => {
+          const phone = normalizePhone(recipient.phone);
+          return phone ? [{
+            name: recipient.name || 'Destinataire',
+            phone,
+            message: `${title}\n\n${body}`
+          }] : [];
+        });
+        if (!queue.length) {
+          $('customWhatsappStatus').textContent = 'Aucun destinataire sélectionné ne possède un numéro WhatsApp valide.';
+          return;
+        }
+        customWhatsappQueue = queue;
+        customWhatsappIndex = 0;
+        customWhatsappCurrent = null;
+        customWhatsappActive = true;
+        customWhatsappSkipped = selectedRecipients.length - queue.length;
+        $('customWhatsappStatus').textContent = customWhatsappSkipped
+          ? `${customWhatsappSkipped} destinataire(s) sans numéro valide seront ignorés.`
+          : '';
+        $('customWhatsappNextBtn').hidden = false;
+        $('customWhatsappNextBtn').disabled = false;
+        updateCustomRecipientPreview();
+        openNextCustomWhatsapp();
+      }
+
+      function openNextCustomWhatsapp() {
+        if (customWhatsappIndex >= customWhatsappQueue.length) {
+          customWhatsappCurrent = null;
+          customWhatsappActive = false;
+          $('customWhatsappNextBtn').hidden = true;
+          $('customWhatsappStatus').textContent = `Préparation terminée. ${customWhatsappIndex} conversation(s) ouverte(s); vérifiez dans WhatsApp que chaque message a bien été envoyé.${customWhatsappSkipped ? ` ${customWhatsappSkipped} destinataire(s) sans numéro valide ignoré(s).` : ''}`;
+          updateCustomRecipientPreview();
+          return;
+        }
+        customWhatsappCurrent = customWhatsappQueue[customWhatsappIndex];
+        const opened = openWhatsappMessage(customWhatsappCurrent, null, $('customWhatsappStatus'));
+        const remaining = customWhatsappQueue.length - customWhatsappIndex - 1;
+        $('customWhatsappNextBtn').hidden = false;
+        $('customWhatsappNextBtn').textContent = remaining
+          ? `J’ai envoyé le message — ouvrir le suivant (${remaining} restant(s))`
+          : 'J’ai envoyé le message — terminer';
+        if (opened) {
+          $('customWhatsappStatus').textContent = `Conversation ${customWhatsappIndex + 1} sur ${customWhatsappQueue.length} préparée pour ${customWhatsappCurrent.name}. Envoyez le message dans WhatsApp, puis revenez ici et cliquez sur le bouton vert.${customWhatsappSkipped ? ` ${customWhatsappSkipped} destinataire(s) sans numéro valide seront ignoré(s).` : ''}`;
+        }
+      }
+
+      function handleCustomWhatsappQueueAction() {
+        if (!customWhatsappCurrent) return;
+        customWhatsappCurrent = null;
+        customWhatsappIndex += 1;
+        openNextCustomWhatsapp();
+      }
+
       async function prepareManagerInboxMessage() {
+        resetCustomWhatsappQueue();
+        customInAppSent = false;
         if (!customRecipients.length) await loadCustomRecipients();
         $('customMessageGroup').value = '';
         $('customSendLeaders').checked = true;
@@ -1200,11 +1286,10 @@
         updateManualWhatsappAudience();
       }
 
-      function openWhatsappMessage(recipient, onBlocked) {
+      function openWhatsappMessage(recipient, onBlocked, statusElement = $('manualWhatsappStatus')) {
         const url = `https://wa.me/${recipient.phone}?text=${encodeURIComponent(recipient.message)}`;
         const opened = window.open(url, '_blank');
         if (!opened) {
-          const status = $('manualWhatsappStatus');
           const link = document.createElement('a');
           link.href = url;
           link.target = '_blank';
@@ -1212,7 +1297,7 @@
           link.className = 'ms-2';
           link.textContent = `Ouvrir WhatsApp pour ${recipient.name}`;
           if (onBlocked) link.addEventListener('click', onBlocked, { once: true });
-          status.replaceChildren(document.createTextNode('Le navigateur a bloqué l’ouverture automatique. '), link);
+          statusElement.replaceChildren(document.createTextNode('Le navigateur a bloqué l’ouverture automatique. '), link);
           return false;
         }
         opened.opener = null;
@@ -1848,12 +1933,27 @@
         $('manualWhatsappBtn').addEventListener('click', prepareManualWhatsappReminders);
         $('manualWhatsappNextBtn').addEventListener('click', handleManualWhatsappQueueAction);
         $('saveWhatsappConsentBtn').addEventListener('click', saveWhatsappConsent);
-        $('customMessageGroup').addEventListener('change', populateCustomMemberSelect);
+        $('customMessageGroup').addEventListener('change', () => {
+          resetCustomWhatsappQueue();
+          customInAppSent = false;
+          $('customMessageStatus').textContent = '';
+          populateCustomMemberSelect();
+        });
         ['customSendLeaders', 'customSendAdjoints', 'customSendAllMembers', 'customMessageMember'].forEach(id => {
-          $(id).addEventListener('change', updateCustomRecipientPreview);
+          $(id).addEventListener('change', () => {
+            resetCustomWhatsappQueue();
+            customInAppSent = false;
+            $('customMessageStatus').textContent = '';
+            updateCustomRecipientPreview();
+          });
         });
         ['customMessageTitle', 'customMessageBody'].forEach(id => {
-          $(id).addEventListener('input', updateCustomRecipientPreview);
+          $(id).addEventListener('input', () => {
+            resetCustomWhatsappQueue();
+            customInAppSent = false;
+            $('customMessageStatus').textContent = '';
+            updateCustomRecipientPreview();
+          });
         });
         $('customMessageBody').addEventListener('input', event => {
           $('customMessageBodyCount').textContent = `${event.target.value.length} / 5000`;
@@ -1867,6 +1967,8 @@
           $('messageSearch').focus();
         });
         $('sendCustomMessageBtn').addEventListener('click', sendCustomMessage);
+        $('prepareCustomWhatsappBtn').addEventListener('click', prepareCustomWhatsappMessages);
+        $('customWhatsappNextBtn').addEventListener('click', handleCustomWhatsappQueueAction);
         $('prepareManagerMessageBtn').addEventListener('click', prepareManagerInboxMessage);
         document.querySelector('a[href="#customMessagePanel"]').addEventListener('click', () => {
           $('customMessagePanel').open = true;
