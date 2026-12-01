@@ -379,10 +379,9 @@
         <span class="badge rounded-pill text-bg-light border">Boîte de réception</span>
       </summary>
       <div class="composer-content">
-      <p class="text-muted mb-3">Choisissez l’envoi dans la boîte de réception de l’application ou préparez les conversations WhatsApp. Pour WhatsApp, vous devrez confirmer l’envoi dans chaque conversation.</p>
+      <p class="text-muted mb-3">WhatsApp est prioritaire : chaque conversation s’ouvre avec un rappel personnalisé. Vérifiez le message et appuyez sur Envoyer dans WhatsApp. L’envoi dans l’application reste une action séparée.</p>
       <div class="mb-3">
-        <button id="prepareManagerMessageBtn" type="button" class="btn btn-outline-primary">Rédiger un message aux responsables et adjoints</button>
-        <div class="form-text">Prépare un texte commun modifiable et sélectionne les responsables et adjoints de tous les groupes. Vérifiez les noms affichés avant l’envoi.</div>
+        <button id="prepareManagerMessageBtn" type="button" class="btn btn-outline-primary">Préparer le rappel aux responsables et adjoints</button>
       </div>
       <div class="row g-3 mb-3">
         <div class="col-md-4">
@@ -392,36 +391,35 @@
           </select>
         </div>
         <div class="col-md-8">
-          <span class="form-label d-block">Inclure</span>
-          <div class="d-flex flex-wrap gap-3">
-            <label class="form-check recipient-choice"><input id="customSendLeaders" class="form-check-input" type="checkbox"> Responsables</label>
-            <label class="form-check recipient-choice"><input id="customSendAdjoints" class="form-check-input" type="checkbox"> Adjoints</label>
-            <label class="form-check recipient-choice"><input id="customSendAllMembers" class="form-check-input" type="checkbox"> Tous les proclamateurs</label>
+          <span class="form-label d-block">Destinataires WhatsApp</span>
+          <div class="manual-whatsapp-options">
+            <label class="manual-whatsapp-option"><input class="form-check-input" type="radio" name="customMessageAudience" value="managers" checked> Responsables et adjoints</label>
+            <label class="manual-whatsapp-option"><input class="form-check-input" type="radio" name="customMessageAudience" value="member"> Un proclamateur précis</label>
+            <label class="manual-whatsapp-option"><input class="form-check-input" type="radio" name="customMessageAudience" value="missing"> Proclamateurs sans rapport</label>
           </div>
         </div>
       </div>
-      <div class="mb-3">
+      <div id="customMessageMemberField" class="mb-3" hidden>
         <label for="customMessageMember" class="form-label">Proclamateur précis</label>
         <select id="customMessageMember" class="form-select">
           <option value="">Choisir un proclamateur</option>
         </select>
-        <div class="form-text">Le choix d’un membre précis s’ajoute à l’audience et ne crée pas de doublon.</div>
       </div>
       <div class="mb-3">
-        <label for="customMessageTitle" class="form-label">Objet</label>
+        <label for="customMessageTitle" class="form-label">Objet (application uniquement)</label>
         <input id="customMessageTitle" class="form-control" maxlength="160" placeholder="Objet du message">
       </div>
       <div class="mb-3">
-        <label for="customMessageBody" class="form-label">Message unique</label>
-        <textarea id="customMessageBody" class="form-control" rows="5" maxlength="5000" placeholder="Saisissez votre message ici"></textarea>
+        <label for="customMessageBody" class="form-label">Texte à ajouter (facultatif pour les rappels)</label>
+        <textarea id="customMessageBody" class="form-control" rows="4" maxlength="5000" placeholder="Ajoutez une précision; la salutation et le rappel seront personnalisés automatiquement."></textarea>
         <div class="d-flex justify-content-end"><small id="customMessageBodyCount" class="form-text">0 / 5000</small></div>
       </div>
       <div id="customRecipientPreview" class="audience-preview mb-3" role="status" aria-live="polite">
         <strong>Audience : 0 personne</strong><div class="small text-muted">Choisissez un groupe et au moins un type de destinataire.</div>
       </div>
       <div class="d-flex flex-wrap align-items-center gap-2">
-        <button id="sendCustomMessageBtn" type="button" class="btn btn-primary px-4" disabled>Envoyer dans l’application</button>
-        <button id="prepareCustomWhatsappBtn" type="button" class="btn btn-outline-success px-4" disabled>Préparer WhatsApp</button>
+        <button id="prepareCustomWhatsappBtn" type="button" class="btn btn-success px-4" disabled>Ouvrir les conversations WhatsApp</button>
+        <button id="sendCustomMessageBtn" type="button" class="btn btn-outline-primary px-4" disabled>Envoyer dans l’application</button>
         <span id="customMessageStatus" class="small text-muted" role="status" aria-live="polite"></span>
       </div>
       <div class="mt-2">
@@ -467,6 +465,7 @@
       let reportRows = { people: [], reports: [], groupLeaders: [] };
       let reminderStatuses = new Map();
       let managerGroups = [];
+      let missingMessageRecipients = [];
       let manualWhatsappQueue = [];
       let manualWhatsappIndex = 0;
       let manualWhatsappCurrent = null;
@@ -529,6 +528,8 @@
       const politeOpening = payload => `${timeGreeting()}${salutFor(payload) ? `, ${salutFor(payload)}` : ''}`;
       const politeClosing = 'Nous vous souhaitons une bonne suite de temps. Que Jéhovah, notre Dieu, vous protège.';
       const monthKey = () => $('reportMonth').value;
+      const messageMonth = () => isSecretary() ? $('reportMonth').value : $('managerReportMonth').value;
+      const customMessageAudience = () => document.querySelector('input[name="customMessageAudience"]:checked')?.value || 'managers';
       const selectedGroup = () => $('reportGroup').value;
       const kinshasaParts = () => Object.fromEntries(
         new Intl.DateTimeFormat('en-CA', {
@@ -853,13 +854,13 @@
         if (groups.includes(previousGroup)) groupSelect.value = previousGroup;
         populateCustomMemberSelect();
         updateCustomRecipientPreview();
+        if (customMessageAudience() === 'missing') await loadCustomMessageMissingRecipients();
       }
 
       function clearCustomRecipients() {
         customRecipients = [];
-        $('customSendLeaders').checked = false;
-        $('customSendAdjoints').checked = false;
-        $('customSendAllMembers').checked = false;
+        missingMessageRecipients = [];
+        document.querySelector('input[name="customMessageAudience"][value="managers"]').checked = true;
         $('customMessageGroup').replaceChildren();
         const allGroups = document.createElement('option');
         allGroups.value = '';
@@ -887,57 +888,114 @@
         select.appendChild(placeholder);
         members.forEach(member => {
           const option = document.createElement('option');
-          option.value = member.user_id || '';
-          option.textContent = member.name || 'Proclamateur';
-          if (!member.user_id) option.disabled = true;
+          option.value = member.member_id || '';
+          option.textContent = `${member.name || 'Proclamateur'}${member.group_name ? ` — ${member.group_name}` : ''}`;
           select.appendChild(option);
         });
         if ([...select.options].some(option => option.value === previousMember)) select.value = previousMember;
         updateCustomRecipientPreview();
       }
 
-      function getCustomRecipientIds() {
+      function getSelectedCustomRecipients() {
         const groupName = $('customMessageGroup').value;
-        const recipientIds = new Set();
+        const audience = customMessageAudience();
+        if (audience === 'missing') {
+          return missingMessageRecipients.filter(recipient => !groupName || recipient.group === groupName);
+        }
+        if (audience === 'member') {
+          return customRecipients.filter(recipient =>
+            sameMemberId(recipient.member_id, $('customMessageMember').value)
+            && (!groupName || recipient.group_name === groupName));
+        }
+        const selected = new Map();
         customRecipients.forEach(recipient => {
           if (groupName && recipient.group_name !== groupName) return;
-          if ($('customSendLeaders').checked && recipient.is_leader) recipientIds.add(recipient.user_id);
-          if ($('customSendAdjoints').checked && recipient.is_adjoint) recipientIds.add(recipient.user_id);
-          if ($('customSendAllMembers').checked) recipientIds.add(recipient.user_id);
+          if (!recipient.is_leader && !recipient.is_adjoint) return;
+          selected.set(String(recipient.member_id), recipient);
         });
-        if (customRecipients.some(recipient => recipient.user_id === $('customMessageMember').value)) {
-          recipientIds.add($('customMessageMember').value);
+        return [...selected.values()];
+      }
+
+      async function loadCustomMessageMissingRecipients() {
+        if (!client || !assemblyId) return;
+        const month = messageMonth();
+        if (!/^\d{4}-\d{2}$/.test(month)) {
+          missingMessageRecipients = [];
+          $('customWhatsappStatus').textContent = 'Choisissez un mois valide pour charger les rapports manquants.';
+          updateCustomRecipientPreview();
+          return;
         }
-        return [...recipientIds].filter(Boolean);
+        const selectedGroup = $('customMessageGroup').value;
+        const groups = isSecretary()
+          ? [selectedGroup || null]
+          : selectedGroup
+            ? [selectedGroup]
+            : [...new Set(customRecipients.map(recipient => String(recipient.group_name || '').trim()).filter(Boolean))];
+        if (!groups.length) {
+          missingMessageRecipients = [];
+          updateCustomRecipientPreview();
+          return;
+        }
+        const results = await Promise.all(groups.map(group => client.rpc('get_assembly_report_reminder_status', {
+          target_assembly_id: assemblyId,
+          target_month: month,
+          target_group: group
+        })));
+        const failed = results.find(result => result.error);
+        if (failed) {
+          missingMessageRecipients = [];
+          showError($('customWhatsappStatus'), failed.error);
+          updateCustomRecipientPreview();
+          return;
+        }
+        missingMessageRecipients = results
+          .flatMap(result => Array.isArray(result.data) ? result.data : [])
+          .map(person => {
+            const linkedAccount = customRecipients.find(recipient =>
+              sameMemberId(recipient.member_id, person.proclamateurId));
+            return {
+              ...person,
+              member_id: String(person.proclamateurId || ''),
+              user_id: linkedAccount?.user_id || null,
+              name: person.memberName,
+              group_name: person.group
+            };
+          });
+        updateCustomRecipientPreview();
       }
 
       function updateCustomRecipientPreview() {
-        const recipientIds = getCustomRecipientIds();
-        const selected = new Set(recipientIds);
-        const selectedRecipients = customRecipients
-          .filter(recipient => selected.has(recipient.user_id));
+        const selectedRecipients = getSelectedCustomRecipients();
+        const appRecipients = selectedRecipients.filter(recipient => recipient.user_id);
         const names = selectedRecipients
-          .map(recipient => recipient.name)
+          .map(recipient => recipient.name || recipient.memberName)
           .filter(Boolean);
         const whatsappCount = selectedRecipients.filter(recipient => normalizePhone(recipient.phone)).length;
         const preview = $('customRecipientPreview');
         preview.replaceChildren();
         const heading = document.createElement('strong');
-        heading.textContent = `Audience : ${recipientIds.length} personne${recipientIds.length === 1 ? '' : 's'}`;
+        heading.textContent = `Audience : ${selectedRecipients.length} personne${selectedRecipients.length === 1 ? '' : 's'}`;
         const detail = document.createElement('div');
         detail.className = 'small text-muted';
         const scope = $('customMessageGroup').value || 'tous les groupes';
-        detail.textContent = recipientIds.length
-          ? `${scope} · ${names.slice(0, 5).join(', ')}${names.length > 5 ? ` et ${names.length - 5} autre(s)` : ''} · ${whatsappCount} numéro(s) WhatsApp valide(s)`
-          : 'Choisissez un groupe et au moins un type de destinataire.';
+        detail.textContent = selectedRecipients.length
+          ? `${scope} · ${names.slice(0, 5).join(', ')}${names.length > 5 ? ` et ${names.length - 5} autre(s)` : ''} · WhatsApp : ${whatsappCount} numéro(s) valide(s) · application : ${appRecipients.length} compte(s)`
+          : 'Aucun destinataire correspondant. Vérifiez le groupe et les affectations.';
         preview.append(heading, detail);
-        const messageReady = Boolean(recipientIds.length
+        const audience = customMessageAudience();
+        const whatsappReady = selectedRecipients.length > 0
+          && whatsappCount > 0
+          && (audience !== 'member' || $('customMessageBody').value.trim())
+          && client
+          && assemblyId;
+        const appReady = appRecipients.length > 0
           && $('customMessageTitle').value.trim()
           && $('customMessageBody').value.trim()
           && client
-          && assemblyId);
-        $('sendCustomMessageBtn').disabled = !messageReady || customWhatsappActive || customInAppSent;
-        $('prepareCustomWhatsappBtn').disabled = !messageReady || !whatsappCount || customWhatsappActive;
+          && assemblyId;
+        $('sendCustomMessageBtn').disabled = !appReady || customWhatsappActive || customInAppSent;
+        $('prepareCustomWhatsappBtn').disabled = !whatsappReady || customWhatsappActive;
+        $('customMessageMemberField').hidden = audience !== 'member';
       }
 
       async function sendCustomMessage() {
@@ -958,9 +1016,9 @@
           $('customMessageBody').focus();
           return;
         }
-        const recipients = getCustomRecipientIds();
+        const recipients = getSelectedCustomRecipients().map(recipient => recipient.user_id).filter(Boolean);
         if (!recipients.length) {
-          $('customMessageStatus').textContent = 'Sélectionnez au moins un destinataire.';
+          $('customMessageStatus').textContent = 'Aucun des destinataires sélectionnés n’a de compte dans l’application. Utilisez WhatsApp.';
           return;
         }
         if (recipients.length >= 15 && !window.confirm(`Ce message sera envoyé à ${recipients.length} personnes. Continuer ?`)) return;
@@ -985,21 +1043,27 @@
       }
 
       function prepareCustomWhatsappMessages() {
-        const title = $('customMessageTitle').value.trim();
         const body = $('customMessageBody').value.trim();
-        if (!title || !body) {
-          $('customWhatsappStatus').textContent = 'Saisissez un objet et un message avant de préparer WhatsApp.';
+        const audience = customMessageAudience();
+        const month = messageMonth();
+        if (!/^\d{4}-\d{2}$/.test(month)) {
+          $('customWhatsappStatus').textContent = 'Choisissez un mois valide.';
           return;
         }
-        const selectedIds = new Set(getCustomRecipientIds());
-        const selectedRecipients = customRecipients.filter(recipient => selectedIds.has(recipient.user_id));
-        const queue = selectedRecipients.flatMap(recipient => {
+        const selectedRecipients = getSelectedCustomRecipients();
+        const queue = audience === 'managers'
+          ? buildCustomManagerWhatsappQueue(selectedRecipients, month)
+          : selectedRecipients.flatMap(recipient => {
           const phone = normalizePhone(recipient.phone);
-          return phone ? [{
-            name: recipient.name || 'Destinataire',
+          if (!phone) return [];
+          const message = audience === 'missing'
+            ? reportReminderMessage(recipient, month)
+            : `${reportGreeting(recipient)} ${body.trim()}`;
+          return [{
+            name: recipient.name || recipient.memberName || 'Destinataire',
             phone,
-            message: `${title}\n\n${body}`
-          }] : [];
+            message: `${message}${body && audience === 'missing' ? `\n\n${body}` : ''}`
+          }];
         });
         if (!queue.length) {
           $('customWhatsappStatus').textContent = 'Aucun destinataire sélectionné ne possède un numéro WhatsApp valide.';
@@ -1052,20 +1116,15 @@
         customInAppSent = false;
         if (!customRecipients.length) await loadCustomRecipients();
         $('customMessageGroup').value = '';
-        $('customSendLeaders').checked = true;
-        $('customSendAdjoints').checked = true;
-        $('customSendAllMembers').checked = false;
+        document.querySelector('input[name="customMessageAudience"][value="managers"]').checked = true;
         $('customMessageMember').value = '';
         if (!$('customMessageTitle').value.trim()) {
-          $('customMessageTitle').value = `Rapport de prédication — ${reportMonthLabel(monthKey())}`;
-        }
-        if (!$('customMessageBody').value.trim()) {
-          $('customMessageBody').value = `Bonjour chers responsables et adjoints,\n\nNous vous prions de bien vouloir nous transmettre le rapport de prédication de votre groupe pour le mois de ${reportMonthLabel(monthKey())}.\n\nBonne suite de temps à vous !`;
+          $('customMessageTitle').value = `Rapport de prédication — ${reportMonthLabel(messageMonth())}`;
         }
         $('customMessageBodyCount').textContent = `${$('customMessageBody').value.length} / 5000`;
         $('customMessageStatus').textContent = customRecipients.length
           ? ''
-          : 'Aucun destinataire chargé. Vérifiez les responsables enregistrés et la connexion, puis actualisez la messagerie.';
+          : 'Aucun proclamateur chargé. Vérifiez les données de l’assemblée et actualisez la messagerie.';
         updateCustomRecipientPreview();
         $('customMessagePanel').open = true;
         $('customMessagePanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1304,17 +1363,21 @@
         return true;
       }
 
-      function reportReminderMessage(person) {
-        const memberName = formatMemberName(person.payload);
-        const groupName = String(person.payload.groupe || '').trim();
+      function reportReminderMessage(person, month = messageMonth()) {
+        const payload = person.payload || person;
+        const memberId = String(person.member_id || person.proclamateurId || person.record_id || '');
+        const reminder = reminderStatuses.get(memberId) || {};
+        const groupName = String(person.group || person.group_name || payload.groupe || '').trim();
         const groupLeader = reportRows.groupLeaders.find(row =>
           normalizeGroupName(row.payload.group) === normalizeGroupName(groupName));
         const leader = groupLeader ? resolveGroupLeader(groupLeader, 'leader') : null;
         const adjoint = groupLeader ? resolveGroupLeader(groupLeader, 'adjoint') : null;
-        const leaderName = nameFromPayload(leader?.payload, String(groupLeader?.payload.leaderName || '').trim());
-        const adjointName = nameFromPayload(adjoint?.payload, String(groupLeader?.payload.adjointName || '').trim());
-        const leaderPhone = String(leader?.payload.telephone || '').trim();
-        const adjointPhone = String(adjoint?.payload.telephone || '').trim();
+        const leaderName = String(person.leaderName || reminder.leaderName
+          || nameFromPayload(leader?.payload, String(groupLeader?.payload.leaderName || '').trim())).trim();
+        const adjointName = String(person.adjointName || reminder.adjointName
+          || nameFromPayload(adjoint?.payload, String(groupLeader?.payload.adjointName || '').trim())).trim();
+        const leaderPhone = String(person.leaderPhone || reminder.leaderPhone || leader?.payload.telephone || '').trim();
+        const adjointPhone = String(person.adjointPhone || reminder.adjointPhone || adjoint?.payload.telephone || '').trim();
         const contacts = [];
         if (leaderName || normalizePhone(leaderPhone)) {
           contacts.push(`votre responsable de groupe${leaderName ? ` ${leaderName}` : ''}${normalizePhone(leaderPhone) ? ` (${leaderPhone})` : ''}`);
@@ -1325,18 +1388,33 @@
         const deliveryContact = contacts.length
           ? contacts.join(' ou ')
           : 'votre responsable de groupe ou à son adjoint';
-        return `${reportGreeting(person.payload)} nous n’avons pas encore reçu votre rapport de service pour le mois de ${reportMonthLabel(monthKey())}. Si possible, merci de le transmettre à ${deliveryContact}. Bonne suite de temps à vous !`;
+        const greetingPerson = {
+          ...payload,
+          ...person,
+          honorific: person.honorific || reminder.honorific
+            || customRecipients.find(recipient => sameMemberId(recipient.member_id, memberId))?.honorific
+        };
+        const name = person.memberName || person.name || formatMemberName(payload);
+        return `${reportGreeting(greetingPerson, name)} nous n’avons pas encore reçu votre rapport de service pour le mois de ${reportMonthLabel(month)}. Si possible, merci de le transmettre à ${deliveryContact}. Bonne suite de temps à vous !`;
       }
 
-      function reportGreeting(payload) {
-        const sex = String(payload?.sexe || '').trim().toLocaleUpperCase('fr');
-        const honorific = ['F', 'FEMME', 'FÉMININ'].includes(sex)
-          ? 'chère sœur'
-          : ['M', 'HOMME', 'MASCULIN'].includes(sex)
-            ? 'cher frère'
-            : '';
-        const name = formatMemberName(payload);
-        return `${timeGreeting()}${honorific ? ` ${honorific}` : ''} ${name},`;
+      function reportGreeting(person, nameOverride) {
+        const payload = person.payload || person;
+        const memberId = String(person.member_id || person.proclamateurId || person.record_id || payload.id || '');
+        const honorific = String(person.honorific
+          || reminderStatuses.get(memberId)?.honorific
+          || customRecipients.find(recipient => sameMemberId(recipient.member_id, memberId))?.honorific
+          || '').trim();
+        const sex = String(person.sex || payload.sexe || '').trim().toLocaleUpperCase('fr');
+        const name = nameOverride || person.memberName || person.name || formatMemberName(payload);
+        const addressedAs = honorific === 'Papa' || honorific === 'Maman'
+          ? `${honorific} ${name}`
+          : honorific === 'sœur' || ['F', 'FEMME', 'FÉMININ'].includes(sex)
+            ? `chère sœur ${name}`
+            : honorific === 'frère' || ['M', 'HOMME', 'MASCULIN'].includes(sex)
+              ? `cher frère ${name}`
+              : name;
+        return `${timeGreeting()}, ${addressedAs},`;
       }
 
       function resolveGroupLeader(groupLeader, role) {
@@ -1396,17 +1474,46 @@
         });
       }
 
-      function managerReminderMessage(manager, role, groups) {
-        const month = reportMonthLabel(monthKey());
-        const groupNames = groups.sort((left, right) => left.localeCompare(right, 'fr', { sensitivity: 'base' }));
+      function managerReminderMessage(manager, role, groups, month = messageMonth()) {
+        const groupNames = [...groups].sort((left, right) => left.localeCompare(right, 'fr', { sensitivity: 'base' }));
         const groupDescription = groupNames.length === 1
           ? `le rapport de prédication de votre groupe ${groupNames[0]}`
           : `les rapports de prédication de vos groupes ${groupNames.join(', ')}`;
         if (role === 'adjoint') {
-          const collaboration = groupNames.length === 1 ? 'le responsable de votre groupe' : 'les responsables de vos groupes';
-          return `${reportGreeting(manager.payload)} merci de collaborer avec ${collaboration} afin de nous faire parvenir ${groupDescription} pour le mois de ${month}. Bonne suite de temps à vous !`;
+          const leaderNames = [...new Set(groups
+            .map(groupName => customRecipients.find(recipient =>
+              recipient.is_leader && normalizeGroupName(recipient.group_name) === normalizeGroupName(groupName))?.name)
+            .filter(Boolean))];
+          const collaboration = leaderNames.length
+            ? `${groupNames.length === 1 ? 'le responsable de votre groupe' : 'les responsables de vos groupes'} ${leaderNames.join(' et ')}`
+            : groupNames.length === 1 ? 'le responsable de votre groupe' : 'les responsables de vos groupes';
+          return `${reportGreeting(manager)} merci de collaborer avec ${collaboration} afin de nous faire parvenir ${groupDescription} pour le mois de ${reportMonthLabel(month)}. Bonne suite de temps à vous !`;
         }
-        return `${reportGreeting(manager.payload)} nous vous prions de bien vouloir nous faire parvenir ${groupDescription} pour le mois de ${month}. Bonne suite de temps à vous !`;
+        return `${reportGreeting(manager)} nous vous prions de bien vouloir nous faire parvenir ${groupDescription} pour le mois de ${reportMonthLabel(month)}. Bonne suite de temps à vous !`;
+      }
+
+      function buildCustomManagerWhatsappQueue(recipients, month) {
+        const grouped = new Map();
+        recipients.forEach(manager => {
+          const phone = normalizePhone(manager.phone);
+          if (!phone) return;
+          [['is_leader', 'leader'], ['is_adjoint', 'adjoint']].forEach(([flag, role]) => {
+            if (!manager[flag]) return;
+            const key = `${manager.member_id}:${role}`;
+            const item = grouped.get(key) || { manager, role, phone, groups: new Set() };
+            if (manager.group_name) item.groups.add(manager.group_name);
+            grouped.set(key, item);
+          });
+        });
+        const extra = $('customMessageBody').value.trim();
+        return [...grouped.values()].map(({ manager, role, phone, groups }) => {
+          const message = managerReminderMessage(manager, role, [...groups], month);
+          return {
+            name: manager.name || 'Responsable',
+            phone,
+            message: `${message}${extra ? `\n\n${extra}` : ''}`
+          };
+        });
       }
 
       function updateReportsNav() {
@@ -1910,7 +2017,10 @@
         updateReportsNav();
         $('refreshInboxBtn').addEventListener('click', refreshPage);
         $('loadReportStatusBtn').addEventListener('click', loadReportStatus);
-        $('reportMonth').addEventListener('change', loadReportStatus);
+        $('reportMonth').addEventListener('change', () => {
+          loadReportStatus();
+          if (customMessageAudience() === 'missing') loadCustomMessageMissingRecipients();
+        });
         $('reportGroup').addEventListener('change', () => {
           resetManualWhatsappQueue();
           renderReportStatus();
@@ -1925,7 +2035,10 @@
           resetManualWhatsappQueue();
           updateManualWhatsappAudience();
         });
-        $('managerReportMonth').addEventListener('change', loadManagerGroups);
+        $('managerReportMonth').addEventListener('change', () => {
+          loadManagerGroups();
+          if (customMessageAudience() === 'missing') loadCustomMessageMissingRecipients();
+        });
         $('managerReportGroup').addEventListener('change', renderManagerStatus);
         $('managerLoadStatusBtn').addEventListener('click', loadManagerGroups);
         $('managerSendReminderBtn').addEventListener('click', sendManagerReminders);
@@ -1938,14 +2051,22 @@
           customInAppSent = false;
           $('customMessageStatus').textContent = '';
           populateCustomMemberSelect();
+          if (customMessageAudience() === 'missing') loadCustomMessageMissingRecipients();
         });
-        ['customSendLeaders', 'customSendAdjoints', 'customSendAllMembers', 'customMessageMember'].forEach(id => {
-          $(id).addEventListener('change', () => {
+        document.querySelectorAll('input[name="customMessageAudience"]').forEach(input => {
+          input.addEventListener('change', () => {
             resetCustomWhatsappQueue();
             customInAppSent = false;
             $('customMessageStatus').textContent = '';
-            updateCustomRecipientPreview();
+            if (customMessageAudience() === 'member') populateCustomMemberSelect();
+            else if (customMessageAudience() === 'missing') loadCustomMessageMissingRecipients();
+            else updateCustomRecipientPreview();
           });
+        });
+        $('customMessageMember').addEventListener('change', () => {
+          resetCustomWhatsappQueue();
+          customInAppSent = false;
+          updateCustomRecipientPreview();
         });
         ['customMessageTitle', 'customMessageBody'].forEach(id => {
           $(id).addEventListener('input', () => {
