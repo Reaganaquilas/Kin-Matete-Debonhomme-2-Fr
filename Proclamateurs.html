@@ -11,41 +11,163 @@
   <script src="vendor/html2pdf.bundle.js"></script>
   <script src="vendor/jspdf.umd.min.js"></script>
   <style>
-    body { background-color: #f1f4f6; color: #243746; }
-    h2 { font-weight: 800; color: #243746; letter-spacing: -0.02em; }
-    .nav-tabs { border-bottom-color: #d9e1e6; gap: 4px; }
-    .nav-tabs .nav-link { border: 0; border-bottom: 3px solid transparent; color: #687984; font-weight: 700; }
-    .nav-tabs .nav-link:hover { color: #214b63; }
-    .nav-tabs .nav-link.active { background: transparent; border-bottom-color: #214b63; color: #214b63; }
-    .card { border: 1px solid #d9e1e6; border-radius: 12px; box-shadow: 0 10px 24px rgba(31,55,68,0.07); }
-    .form-label { font-weight: 600; }
-    .btn-primary { background-color: #214b63; border: none; font-weight: 600; }
-    .btn-primary:hover { background-color: #173b4e; }
-    .btn-outline-primary { border-color: #214b63; color: #214b63; }
-    .btn-outline-primary:hover { background-color: #eef2f5; }
-    .table-primary {
-      --bs-table-bg: #eef2f5;
-      --bs-table-color: #243746;
-      border-color: #d9e1e6;
+    :root {
+      --member-primary: #214b63;
+      --member-dark: #172f3d;
+      --member-ink: #243746;
+      --member-muted: #687984;
+      --member-line: #d9e1e6;
+      --member-surface: #fff;
     }
-    .btn-outline-secondary { border-color: #b8c5cc; color: #687984; }
-    .btn-outline-secondary:hover { background-color: #eef2f5; color: #214b63; }
-    .action-buttons { display: inline-flex; gap: .35rem; flex-wrap: wrap; justify-content: center; }
-    .action-buttons .btn { min-width: 100px; }
-    .table-responsive { overflow-x: auto; }
-    .contact-report-header { overflow: hidden; border: 1px solid #d9e1e6; border-radius: 12px; background: #fff; box-shadow: 0 6px 18px rgba(31,55,68,0.08); }
-    .contact-report-banner { padding: 1rem; background: linear-gradient(120deg, #c8efff, #a9e2f8); color: #173b4e; text-align: center; }
-    .contact-report-assembly { margin-bottom: .25rem; color: #355b70; font-size: .72rem; font-weight: 700; letter-spacing: .03em; }
-    .contact-report-title { margin: 0; color: #173b4e; font-size: 1.1rem; font-weight: 800; letter-spacing: .03em; }
-    .contact-report-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.5rem; padding: .75rem 1rem; background: #f0f9fd; color: #294d60; text-align: center; font-size: .85rem; }
-    .contact-address { min-width: 18rem; max-width: 34rem; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+    body { min-width: 320px; background: #f1f4f6; color: var(--member-ink); }
+    .page-shell { max-width: 1320px; padding-top: 18px; padding-bottom: 28px; }
+    .page-header {
+      margin-bottom: 14px;
+      padding: 0 0 12px;
+      border-bottom: 1px solid var(--member-line);
+    }
+    .page-kicker { margin: 0 0 4px; color: var(--member-muted); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .page-header .page-title { margin: 0 0 3px; color: var(--member-primary) !important; font-size: 1.55rem; font-weight: 800; letter-spacing: -.02em; }
+    .page-header .page-subtitle { max-width: 680px; margin: 0; color: var(--member-muted) !important; font-size: .88rem; }
+    .nav-tabs {
+      gap: 4px;
+      padding: 5px;
+      border: 0;
+      border-radius: 12px;
+      background: #e8eef1;
+      box-shadow: inset 0 0 0 1px rgba(33,75,99,.04);
+    }
+    .nav-tabs .nav-link { padding: 9px 14px; border: 0; border-radius: 9px; color: var(--member-muted); font-weight: 700; white-space: nowrap; }
+    .nav-tabs .nav-link:hover { background: rgba(255,255,255,.65); color: var(--member-primary); }
+    #proclamateursTabs .nav-link.active { border: 0; background: #fff !important; color: var(--member-primary) !important; box-shadow: 0 2px 6px rgba(31,55,68,.09); }
+    .tab-content { margin-top: 12px !important; }
+    .tab-content > .tab-pane:not(.active) { display: none; }
+    .card { min-width: 0; border: 1px solid var(--member-line); border-radius: 10px; background: var(--member-surface); box-shadow: 0 3px 12px rgba(31,55,68,.04); }
+    .tab-pane .card { padding: 16px !important; }
+    #maj > .card { max-width: 980px; margin-right: auto; margin-left: auto; }
+    #liste .card.p-3 { padding: 16px !important; }
+    .card h5 { margin-bottom: 1rem; color: var(--member-primary); font-weight: 800; }
+    .form-label { color: var(--member-ink); font-weight: 700; }
+    .form-control, .form-select { min-height: 42px; border-color: #cbdadd; border-radius: 9px; }
+    .form-control:focus, .form-select:focus { border-color: var(--member-primary); box-shadow: 0 0 0 .2rem rgba(33,75,99,.13); }
+    .form-section-title { margin: 22px 0 12px; padding-top: 15px; border-top: 1px solid var(--member-line); color: var(--member-primary); font-size: .76rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .form-id-field { max-width: 420px; }
+    .form-actions .btn { min-width: 150px; }
+    .btn { min-height: 40px; border-radius: 9px; font-weight: 700; }
+    .btn-primary { border: 0; background: var(--member-primary); }
+    .btn-primary:hover { background: var(--member-dark); }
+    .btn-outline-primary { border-color: var(--member-primary); color: var(--member-primary); }
+    .btn-outline-primary:hover { border-color: var(--member-primary); background: var(--member-primary); color: #fff; }
+    .btn-outline-secondary { border-color: #b8c5cc; color: var(--member-muted); }
+    .btn-outline-secondary:hover { background: #eef2f5; color: var(--member-primary); }
+    .table-responsive { width: 100%; overflow-x: auto; border: 1px solid var(--member-line); border-radius: 11px; background: #fff; -webkit-overflow-scrolling: touch; }
+    .table { margin-bottom: 0; color: var(--member-ink); }
+    .table-primary { --bs-table-bg: #eef3f5; --bs-table-color: var(--member-ink); border-color: var(--member-line); }
+    .table th { font-weight: 800; white-space: nowrap; }
+    .table td, .table th { padding: 11px 12px; vertical-align: middle; }
     .sortable { cursor: pointer; user-select: none; }
-    .sortable span { font-size: 0.85rem; }
-    .stats-summary { display: grid; grid-template-columns: minmax(220px, 320px); gap: 18px; }
-    .stat-panel { border: 1px solid #d9e1e6; border-top: 3px solid #214b63; border-radius: 12px; background: #fff; padding: 20px; box-shadow: 0 8px 20px rgba(31,55,68,0.05); }
-    .stat-panel h3 { font-size: 0.78rem; font-weight: 800; margin: 0 0 10px; color: #687984; letter-spacing: 0.08em; text-transform: uppercase; }
-    .stat-value { font-size: 2.4rem; font-weight: 800; color: #214b63; line-height: 1; }
-    .stat-caption { margin-top: 8px; color: #687984; font-size: 0.82rem; }
+    .sortable span { color: var(--member-primary); font-size: .8rem; }
+    .action-buttons { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
+    .action-buttons .btn { min-width: 92px; }
+    #listFilterStatus { color: var(--member-muted) !important; }
+    #liste .row.mb-3 {
+      display: grid;
+      grid-template-columns: minmax(260px, 1.15fr) minmax(260px, 1fr) minmax(190px, .8fr);
+      gap: 12px;
+      align-items: end;
+      margin: 0 0 1rem;
+    }
+    #liste .row.mb-3 > [class*="col-"] { width: 100% !important; max-width: none !important; flex: initial; min-width: 0; margin: 0 !important; padding: 0; }
+    .stats-summary { display: grid; grid-template-columns: minmax(0, 300px); gap: 10px; }
+    .stat-panel { padding: 14px 16px; border: 1px solid var(--member-line); border-left: 3px solid var(--member-primary); border-radius: 10px; background: #fff; box-shadow: 0 4px 12px rgba(31,55,68,.04); }
+    .stat-panel h3 { margin: 0 0 10px; color: var(--member-muted); font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .stat-value { color: var(--member-primary); font-size: 2.1rem; font-weight: 800; line-height: 1; }
+    .stat-caption { margin-top: 6px; color: var(--member-muted); font-size: .82rem; }
+    .contact-report-header { margin-bottom: 12px !important; padding-bottom: 8px; border-bottom: 1px solid var(--member-line); }
+    .contact-report-banner { padding: 0; background: transparent; color: var(--member-ink); text-align: left; }
+    .contact-report-assembly { margin-bottom: 2px; color: var(--member-muted); font-size: .72rem; font-weight: 700; }
+    .contact-report-title { margin: 0; color: var(--member-primary); font-size: 1.05rem; font-weight: 800; }
+    .contact-report-meta { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px 18px; padding: 6px 0 0; background: transparent; color: var(--member-muted); text-align: left; font-size: .82rem; }
+    #showContactItemsBtn { min-width: 150px; }
+    .contact-address { min-width: 18rem; max-width: 34rem; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+    #listExportActions[hidden], #listResults[hidden], #statsSummary[hidden],
+    #contactResults[hidden], #contactExportActions[hidden] { display: none !important; }
+    .selection-hint { margin: 0; padding: 12px 14px; border: 1px dashed var(--member-line); border-radius: 10px; background: #f8fafb; color: var(--member-muted); font-size: .9rem; }
+    .table-responsive { min-width: 0; }
+    #importPreview { min-width: 0; }
+    #importPreview .table-responsive { margin-right: 0; }
+    .toast { box-shadow: 0 10px 26px rgba(20,40,52,.2); }
+    @media (max-width: 991px) {
+      #liste .row.mb-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #liste .row.mb-3 > .col-md-3 { grid-column: 1 / -1; }
+    }
+    @media (max-width: 767px) {
+      .page-shell { padding-top: 16px; padding-bottom: 28px; }
+      .page-header { margin-bottom: 12px; padding-bottom: 10px; }
+      .nav-tabs { margin-right: -4px; margin-left: -4px; }
+      .nav-tabs .nav-link { padding: 9px 11px; font-size: .84rem; }
+      .card { border-radius: 12px; }
+      .tab-pane .card { padding: 14px !important; }
+      #liste .row.mb-3 { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      #liste .row.mb-3 > [class*="col-"] { min-width: 0; }
+      .stats-summary { grid-template-columns: minmax(0, 1fr); }
+      .contact-report-meta { justify-content: flex-start; text-align: left; }
+      .action-buttons .btn { min-width: 84px; }
+    }
+    @media (max-width: 575px) {
+      .page-shell { padding-right: 12px; padding-left: 12px; }
+      .page-header { padding-bottom: 9px; }
+      .page-subtitle { font-size: .86rem; }
+      .tab-pane .card, #liste .card.p-3 { padding: 12px !important; }
+      #liste .d-flex.flex-wrap.gap-2 .btn, #contact .d-flex.flex-wrap.gap-2 .btn { flex: 1 1 145px; }
+      .form-actions { display: grid !important; grid-template-columns: minmax(0, 1fr); }
+      .form-actions .btn { width: 100%; min-width: 0; }
+      .nav-tabs { gap: 2px; padding: 4px; }
+      .nav-tabs .nav-link { padding: 9px 10px; }
+      .contact-report-assembly { overflow-wrap: anywhere; }
+      .contact-report-meta { gap: 6px 12px; padding: 5px 0 0; }
+      .contact-report-meta > span { width: 100%; }
+      .contact-report-meta .ms-3 { margin-left: .5rem !important; }
+      .mobile-card-table,
+      .mobile-card-table tbody,
+      .mobile-card-table tr,
+      .mobile-card-table td { display: block; width: 100%; }
+      .mobile-card-table thead { display: none; }
+      #listResults, #contactResults { overflow: visible; border: 0; background: transparent; }
+      .mobile-card-table { border-collapse: separate; border-spacing: 0; }
+      .mobile-card-table tbody tr.member-row,
+      .mobile-card-table tbody tr.contact-row {
+        margin-bottom: 10px;
+        padding: 7px 12px;
+        border: 1px solid var(--member-line);
+        border-radius: 11px;
+        background: #fff;
+        box-shadow: 0 2px 7px rgba(31,55,68,.04);
+      }
+      .mobile-card-table tbody td:not([colspan]) {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border: 0;
+        border-bottom: 1px solid #edf1f3;
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
+      .mobile-card-table tbody td:not([colspan])::before {
+        flex: 0 0 38%;
+        color: var(--member-muted);
+        content: attr(data-label);
+        font-size: .78rem;
+        font-weight: 700;
+        text-align: left;
+      }
+      .mobile-card-table tbody td:last-child { border-bottom: 0; }
+      .mobile-card-table tbody td[colspan] { padding: 0; border: 0; }
+      .mobile-card-table .contact-address { min-width: 0; max-width: none; }
+      .mobile-card-table .action-buttons { justify-content: flex-end; }
+      .action-buttons { justify-content: flex-start; }
+    }
   </style>
   <link rel="stylesheet" href="app-theme.css">
   <script src="vendor/supabase.js"></script>
@@ -56,8 +178,12 @@
 </head>
 <body>
 
-<div class="container mt-4">
-  <h2 class="page-title text-center">Gestion des Proclamateurs</h2>
+<div class="container page-shell">
+  <header class="page-header">
+    <p class="page-kicker">Espace de gestion</p>
+    <h1 class="page-title">Proclamateurs</h1>
+    <p class="page-subtitle">Consultez, recherchez et mettez à jour les fiches des proclamateurs de l’assemblée.</p>
+  </header>
 
   <ul class="nav nav-tabs" id="proclamateursTabs" role="tablist">
     <li class="nav-item"><button class="nav-link active" data-access-feature="proclamateurs:liste" data-bs-toggle="tab" data-bs-target="#liste">Liste Proclamateurs</button></li>
@@ -87,13 +213,13 @@
           </div>
         </div>
         <p id="listFilterStatus" class="text-muted mb-3" role="status" aria-live="polite">Recherchez un proclamateur ou choisissez un groupe. Cliquez sur « Afficher tous » pour voir la liste complète.</p>
-        <div class="d-flex flex-wrap gap-2 mb-3">
+        <div id="listExportActions" class="d-flex flex-wrap gap-2 mb-3" hidden>
           <button type="button" class="btn btn-outline-primary" id="exportExcelBtn">Enregistrer en Excel</button>
           <button type="button" class="btn btn-outline-primary" id="exportPdfBtn">Enregistrer en PDF</button>
         </div>
-        <div id="statsSummary" class="stats-summary mt-3"></div>
-        <div class="table-responsive mt-3">
-          <table class="table table-striped align-middle">
+        <div id="statsSummary" class="stats-summary mt-3" hidden></div>
+        <div id="listResults" class="table-responsive mt-3" hidden>
+          <table class="table table-striped align-middle mobile-card-table">
             <thead class="table-primary">
               <tr>
                 <th class="sortable" onclick="changeSort('id')">ID <span id="sort-id"></span></th>
@@ -120,50 +246,59 @@
         <h5 class="text-primary">Ajouter / Mettre à jour un Proclamateur</h5>
         <form id="proclamateurForm">
           <input type="hidden" id="proclamateurId">
-          <div class="mb-3">
-            <label class="form-label">ID Unique (automatique)</label>
-            <input type="text" class="form-control" id="idDisplay" disabled placeholder="Généré automatiquement">
+          <div class="form-section-title mt-0">Identité</div>
+          <div class="row g-3">
+            <div class="col-12 col-md-5 form-id-field">
+              <label class="form-label" for="idDisplay">ID unique (automatique)</label>
+              <input type="text" class="form-control" id="idDisplay" disabled placeholder="Généré automatiquement">
+            </div>
           </div>
 
-          <div class="row">
-            <div class="col-md-4 mb-3"><label class="form-label">Nom</label><input type="text" class="form-control" id="nom" required></div>
-            <div class="col-md-4 mb-3"><label class="form-label">Postnom</label><input type="text" class="form-control" id="postnom" required></div>
-            <div class="col-md-4 mb-3"><label class="form-label">Prénom</label><input type="text" class="form-control" id="prenom" required></div>
+          <div class="row g-3 mt-1">
+            <div class="col-12 col-md-4"><label class="form-label" for="nom">Nom</label><input type="text" class="form-control" id="nom" required></div>
+            <div class="col-12 col-md-4"><label class="form-label" for="postnom">Postnom</label><input type="text" class="form-control" id="postnom" required></div>
+            <div class="col-12 col-md-4"><label class="form-label" for="prenom">Prénom</label><input type="text" class="form-control" id="prenom" required></div>
           </div>
 
-          <div class="mb-3">
-            <label class="form-label">Sexe</label>
-            <select class="form-select" id="sexe" required><option value="M">M</option><option value="F">F</option></select>
+          <div class="form-section-title">Informations personnelles</div>
+          <div class="row g-3">
+            <div class="col-12 col-md-3">
+              <label class="form-label" for="sexe">Sexe</label>
+              <select class="form-select" id="sexe" required><option value="M">M</option><option value="F">F</option></select>
+            </div>
+            <div class="col-12 col-md-4"><label class="form-label" for="birthdate">Date de naissance</label><input type="date" class="form-control" id="birthdate"></div>
+            <div class="col-12 col-md-2"><label class="form-label" for="age">Âge</label><input type="text" class="form-control" id="age" disabled placeholder="Calculé automatiquement"></div>
+            <div class="col-12 col-md-3"><label class="form-label" for="telephone">Téléphone</label><input type="text" class="form-control" id="telephone" required></div>
           </div>
 
-          <div class="mb-3"><label class="form-label">Téléphone</label><input type="text" class="form-control" id="telephone" required></div>
-          <div class="mb-3"><label class="form-label">Adresse complète</label><input type="text" class="form-control" id="adresse" required></div>
-
-          <div class="row">
-            <div class="col-md-6 mb-3"><label class="form-label">Date de Naissance</label><input type="date" class="form-control" id="birthdate"></div>
-            <div class="col-md-6 mb-3"><label class="form-label">Âge</label><input type="text" class="form-control" id="age" disabled placeholder="Calculé automatiquement"></div>
+          <div class="row g-3 mt-1">
+            <div class="col-12 col-md-8"><label class="form-label" for="adresse">Adresse complète</label><input type="text" class="form-control" id="adresse" required></div>
+            <div class="col-12 col-md-4"><label class="form-label" for="baptismDate">Date de baptême</label><input type="date" class="form-control" id="baptismDate"></div>
           </div>
 
-          <div class="mb-3"><label class="form-label">Date de Baptême</label><input type="date" class="form-control" id="baptismDate"></div>
-
-          <div class="mb-3">
-            <label class="form-label">Sert comme</label>
-            <select class="form-select" id="service" required>
-              <option value="Ancien">Ancien</option><option value="Ancien PP">Ancien PP</option><option value="Assistant">Assistant</option>
-              <option value="Assistant PP">Assistant PP</option><option value="PB">PB</option><option value="PNB">PNB</option>
-              <option value="PP">PP</option><option value="SSPT">SSPT</option>
-            </select>
+          <div class="form-section-title">Affectation</div>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="service">Sert comme</label>
+              <select class="form-select" id="service" required>
+                <option value="Ancien">Ancien</option><option value="Ancien PP">Ancien PP</option><option value="Assistant">Assistant</option>
+                <option value="Assistant PP">Assistant PP</option><option value="PB">PB</option><option value="PNB">PNB</option>
+                <option value="PP">PP</option><option value="SSPT">SSPT</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-6"><label class="form-label" for="groupe">Groupe</label><input type="text" class="form-control" id="groupe"></div>
           </div>
 
-          <div class="row">
-            <div class="col-md-6 mb-3"><label class="form-label">Personne à contacter</label><input type="text" class="form-control" id="contactName"></div>
-            <div class="col-md-6 mb-3"><label class="form-label">Numéro à contacter</label><input type="text" class="form-control" id="contactPhone"></div>
+          <div class="form-section-title">Contact d’urgence</div>
+          <div class="row g-3">
+            <div class="col-12 col-md-6"><label class="form-label" for="contactName">Personne à contacter</label><input type="text" class="form-control" id="contactName"></div>
+            <div class="col-12 col-md-6"><label class="form-label" for="contactPhone">Numéro à contacter</label><input type="text" class="form-control" id="contactPhone"></div>
           </div>
 
-          <div class="mb-3"><label class="form-label">Groupe</label><input type="text" class="form-control" id="groupe"></div>
-
-          <button type="submit" class="btn btn-primary mt-3" id="saveButton">Enregistrer</button>
-          <button type="button" class="btn btn-outline-secondary mt-3 ms-2" id="resetButton">Réinitialiser</button>
+          <div class="form-actions d-flex flex-wrap gap-2 mt-4">
+            <button type="submit" class="btn btn-primary" id="saveButton">Enregistrer</button>
+            <button type="button" class="btn btn-outline-secondary" id="resetButton">Réinitialiser</button>
+          </div>
         </form>
       </div>
     </div>
@@ -185,13 +320,13 @@
 
     <div class="tab-pane fade" id="contact">
       <div class="card p-3">
-        <div class="contact-report-header mb-3">
+        <div class="contact-report-header">
           <div class="contact-report-banner">
             <div class="contact-report-assembly" id="contactReportAssembly"></div>
             <h5 class="contact-report-title">Contacts d’urgence</h5>
           </div>
           <div class="contact-report-meta">
-            <span><strong>Groupe :</strong> <span id="contactReportGroup">Tous les groupes</span></span>
+            <span><strong>Groupe :</strong> <span id="contactReportGroup">Aucun groupe sélectionné</span></span>
             <span id="contactReportLeadership" hidden>
               <strong>Responsable :</strong> <span id="contactReportLeader"></span>
               <span class="ms-3"><strong>Adjoint :</strong> <span id="contactReportAdjoint"></span></span>
@@ -202,17 +337,20 @@
           <div class="col-md-4">
             <label class="form-label" for="contactGroupFilter">Afficher les contacts du groupe</label>
             <select id="contactGroupFilter" class="form-select">
-              <option value="">Tous les groupes</option>
+              <option value="">Choisir un groupe</option>
+              <option value="__all_groups__">Tous les groupes</option>
             </select>
           </div>
-          <div class="col-md-8 text-muted small">Tri alphabétique par nom, postnom et prénom.</div>
+          <div class="col-md-2"><button type="button" class="btn btn-primary w-100" id="showContactItemsBtn" disabled>Afficher</button></div>
+          <div class="col-md-6 text-muted small">La liste ne s’affiche qu’après votre demande.</div>
         </div>
-        <div class="d-flex flex-wrap gap-2 mb-3">
-          <button type="button" class="btn btn-outline-primary" id="exportContactsExcelBtn">Enregistrer les contacts en Excel</button>
-          <button type="button" class="btn btn-outline-primary" id="exportContactsPdfBtn">Enregistrer les contacts en PDF</button>
+        <p id="contactSelectionHint" class="selection-hint">Choisissez un groupe, puis cliquez sur « Afficher » pour consulter uniquement les contacts demandés.</p>
+        <div id="contactExportActions" class="d-flex flex-wrap gap-2 mb-3" hidden>
+          <button type="button" class="btn btn-outline-primary" id="exportContactsExcelBtn" disabled>Enregistrer les contacts en Excel</button>
+          <button type="button" class="btn btn-outline-primary" id="exportContactsPdfBtn" disabled>Enregistrer les contacts en PDF</button>
         </div>
-        <div class="table-responsive">
-          <table class="table table-striped align-middle">
+        <div id="contactResults" class="table-responsive" hidden>
+          <table class="table table-striped align-middle mobile-card-table">
             <thead class="table-primary">
               <tr>
                 <th>ID</th><th>Nom</th><th>Postnom</th><th>Prénom</th>
@@ -221,7 +359,7 @@
               </tr>
             </thead>
             <tbody id="contactTableBody">
-              <tr><td colspan="8" class="text-center">Chargement...</td></tr>
+              <tr><td colspan="8" class="text-center text-muted">Choisissez un groupe puis cliquez sur « Afficher ».</td></tr>
             </tbody>
           </table>
         </div>
@@ -249,9 +387,11 @@
   const toastEl = document.getElementById('toastNotification');
   const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
   const contactReportAssembly = 'ASSEMBLÉE LOCALE DE KIN MATETE DE BONHOMME 2 FRANÇAIS (55954)';
+  const allContactGroupsValue = '__all_groups__';
   let currentSearchText = '';
   let currentGroup = '';
   let showAllProclamateurs = false;
+  let contactsRequested = false;
   let currentSortField = 'nom';
   let currentSortDirection = 'asc';
   let groupLeaders = [];
@@ -362,22 +502,30 @@
 
     const contactGroupFilter = document.getElementById('contactGroupFilter');
     const selectedContactGroup = contactGroupFilter.value;
-    contactGroupFilter.innerHTML = '<option value="">Tous les groupes</option>' +
+    contactGroupFilter.innerHTML = '<option value="">Choisir un groupe</option>' +
+      `<option value="${allContactGroupsValue}">Tous les groupes</option>` +
       groups.map(getGroupOption).join('');
-    if (groups.includes(selectedContactGroup)) contactGroupFilter.value = selectedContactGroup;
+    if (selectedContactGroup === allContactGroupsValue || groups.includes(selectedContactGroup)) {
+      contactGroupFilter.value = selectedContactGroup;
+    } else {
+      contactGroupFilter.value = '';
+      contactsRequested = false;
+    }
+    updateContactActions();
   }
 
   function getContactReportDetails() {
     const selectedGroup = document.getElementById('contactGroupFilter').value;
-    const leadership = selectedGroup
+    const hasSelectedGroup = Boolean(selectedGroup) && selectedGroup !== allContactGroupsValue;
+    const leadership = hasSelectedGroup
       ? groupLeaders.find(item => normalizeIdentityValue(item.group) === normalizeIdentityValue(selectedGroup)) || {}
       : {};
     return {
       assembly: contactReportAssembly,
-      group: selectedGroup || 'Tous les groupes',
-      hasSelectedGroup: Boolean(selectedGroup),
-      leader: selectedGroup ? leadership.leaderName || 'Non défini' : '',
-      adjoint: selectedGroup ? leadership.adjointName || 'Non défini' : ''
+      group: selectedGroup === allContactGroupsValue ? 'Tous les groupes' : selectedGroup || 'Aucun groupe sélectionné',
+      hasSelectedGroup,
+      leader: hasSelectedGroup ? leadership.leaderName || 'Non défini' : '',
+      adjoint: hasSelectedGroup ? leadership.adjointName || 'Non défini' : ''
     };
   }
 
@@ -877,7 +1025,7 @@
         localStorage.setItem(pendingAccountDeletionKey, JSON.stringify(pending));
       } catch (error) {
         console.error('Impossible de préparer la suppression du compte associé :', error);
-        showToast('Suppression annulée : impossible de préparer le nettoyage du compte en ligne.', 'danger');
+        showToast(`Suppression annulée : ${error.message || 'impossible de préparer le nettoyage du compte en ligne.'}`, 'danger');
         return;
       }
     }
@@ -930,6 +1078,18 @@
     }
 
     transaction.oncomplete = () => {
+      if (assemblyId) {
+        try {
+          if (!window.appSync?.queueDeletion?.('ProclamateursDB', 'proclamateurs', id)) {
+            throw new Error('La suppression locale n’a pas pu être mise en file pour Supabase.');
+          }
+        } catch (error) {
+          console.error('Échec de la mise en file de la suppression distante :', error);
+          showToast('Fiche supprimée sur cet appareil, mais le nettoyage en ligne n’a pas pu être préparé. Vérifiez la connexion et contactez le responsable.', 'danger');
+          refreshAllLists();
+          return;
+        }
+      }
       showToast('Proclamateur supprimé avec succès.', 'success');
       refreshAllLists();
       const currentId = document.getElementById('proclamateurId').value;
@@ -1014,17 +1174,20 @@
     return ['yes', 'oui', 'true', '1', 'y', 'o'].includes(String(value || '').trim().toLowerCase());
   }
 
-  function renderStatsSummary() {
-    const members = window.__PROCL_LIST || [];
-
+  function renderStatsSummary(members, hasSelection) {
     const summary = document.getElementById('statsSummary');
     if (!summary) return;
+    summary.hidden = !hasSelection;
+    if (!hasSelection) {
+      summary.innerHTML = '';
+      return;
+    }
 
     summary.innerHTML = `
       <div class="stat-panel">
-        <h3>Total des proclamateurs</h3>
+        <h3>Résultats affichés</h3>
         <div class="stat-value">${members.length}</div>
-        <div class="stat-caption">Personnes enregistrées dans la liste</div>
+        <div class="stat-caption">Dans la sélection actuelle</div>
       </div>
     `;
   }
@@ -1038,11 +1201,14 @@
         getAllDetailRecords(() => {
           const filtered = filterProclamateurs(items);
           const sorted = sortProclamateurs(filtered, currentSortField, currentSortDirection);
+          const hasSelection = showAllProclamateurs || Boolean(currentSearchText.trim()) || Boolean(currentGroup);
+          document.getElementById('listExportActions').hidden = !hasSelection;
+          document.getElementById('listResults').hidden = !hasSelection;
           renderTable(sorted);
           renderContactTable(getContactItems(items));
-          renderStatsSummary();
+          renderStatsSummary(sorted, hasSelection);
           const status = document.getElementById('listFilterStatus');
-          if (showAllProclamateurs || currentSearchText.trim() || currentGroup) {
+          if (hasSelection) {
             status.textContent = `${sorted.length} proclamateur(s) affiché(s).`;
           } else {
             status.textContent = 'Recherchez un proclamateur ou choisissez un groupe. Cliquez sur « Afficher tous » pour voir la liste complète.';
@@ -1058,10 +1224,22 @@
 
   function getContactItems(items = window.__PROCL_LIST || []) {
     const selectedGroup = document.getElementById('contactGroupFilter').value;
-    const filteredItems = selectedGroup
-      ? items.filter(item => String(item.groupe || '').trim() === selectedGroup)
-      : items;
+    if (!contactsRequested || !selectedGroup) return [];
+    const filteredItems = selectedGroup === allContactGroupsValue
+      ? items
+      : items.filter(item => String(item.groupe || '').trim() === selectedGroup);
     return sortContactItems(filteredItems);
+  }
+
+  function updateContactActions() {
+    const hasSelection = Boolean(document.getElementById('contactGroupFilter').value);
+    const showResults = contactsRequested && hasSelection;
+    document.getElementById('showContactItemsBtn').disabled = !hasSelection;
+    document.getElementById('contactExportActions').hidden = !showResults;
+    document.getElementById('contactResults').hidden = !showResults;
+    document.getElementById('contactSelectionHint').hidden = showResults;
+    document.getElementById('exportContactsExcelBtn').disabled = !showResults;
+    document.getElementById('exportContactsPdfBtn').disabled = !showResults;
   }
 
   function wrapAddressForExport(value, maxLineLength = 36) {
@@ -1147,6 +1325,10 @@
   }
 
   async function exportContactsExcel() {
+    if (!contactsRequested) {
+      showToast('Choisissez une sélection puis cliquez sur « Afficher » avant l’export.', 'primary');
+      return;
+    }
     const items = getContactItems();
     const details = getContactReportDetails();
     const headers = [
@@ -1205,6 +1387,10 @@
   }
 
   async function exportContactsPdf() {
+    if (!contactsRequested) {
+      showToast('Choisissez une sélection puis cliquez sur « Afficher » avant l’export.', 'primary');
+      return;
+    }
     const items = getContactItems();
     const details = getContactReportDetails();
     const { jsPDF } = window.jspdf;
@@ -1311,16 +1497,16 @@
     }
 
     tbody.innerHTML = items.map(item => `
-      <tr>
-        <td>${item.id}</td>
-        <td>${item.nom}</td>
-        <td>${item.postnom}</td>
-        <td>${item.prenom}</td>
-        <td>${item.sexe}</td>
-        <td>${item.telephone}</td>
-        <td>${item.service}</td>
-        <td>${item.groupe}</td>
-        <td class="text-center">
+      <tr class="member-row">
+        <td data-label="ID">${item.id}</td>
+        <td data-label="Nom">${item.nom}</td>
+        <td data-label="Postnom">${item.postnom}</td>
+        <td data-label="Prénom">${item.prenom}</td>
+        <td data-label="Sexe">${item.sexe}</td>
+        <td data-label="Téléphone">${item.telephone}</td>
+        <td data-label="Sert comme">${item.service}</td>
+        <td data-label="Groupe">${item.groupe}</td>
+        <td class="text-center" data-label="Actions">
           <div class="action-buttons">
             <button class="btn btn-sm btn-outline-primary" type="button" onclick="editProclamateur('${item.id}')">Modifier</button>
             <button class="btn btn-sm btn-outline-danger" type="button" onclick="deleteProclamateur('${item.id}')">Supprimer</button>
@@ -1331,11 +1517,17 @@
 
   function renderContactTable(items) {
     const tbody = document.getElementById('contactTableBody');
-    const hasSelectedGroup = Boolean(document.getElementById('contactGroupFilter').value);
+    const selectedGroup = document.getElementById('contactGroupFilter').value;
+    const hasSelectedGroup = Boolean(selectedGroup) && selectedGroup !== allContactGroupsValue;
     document.getElementById('contactGroupHeader').hidden = hasSelectedGroup;
     const columnCount = hasSelectedGroup ? 7 : 8;
     if (!items.length) {
-      tbody.innerHTML = `<tr><td colspan="${columnCount}"><div class="empty-state">Aucun contact d’urgence.</div></td></tr>`;
+      const message = contactsRequested
+        ? 'Aucun contact d’urgence dans cette sélection.'
+        : selectedGroup
+          ? 'Cliquez sur « Afficher » pour charger les contacts demandés.'
+          : 'Choisissez un groupe ou « Tous les groupes », puis cliquez sur « Afficher ».';
+      tbody.innerHTML = `<tr><td colspan="${columnCount}"><div class="empty-state">${message}</div></td></tr>`;
       return;
     }
 
@@ -1347,15 +1539,15 @@
       '"': '&quot;'
     })[character]);
     tbody.innerHTML = items.map(item => `
-      <tr>
-        <td>${escapeHtml(item.id)}</td>
-        <td>${escapeHtml(item.nom)}</td>
-        <td>${escapeHtml(item.postnom)}</td>
-        <td>${escapeHtml(item.prenom)}</td>
-        <td class="contact-address">${escapeHtml(item.adresse)}</td>
-        <td>${escapeHtml(item.contactName || '-')}</td>
-        <td>${escapeHtml(item.contactPhone || '-')}</td>
-        ${hasSelectedGroup ? '' : `<td>${escapeHtml(item.groupe || 'Non défini')}</td>`}
+      <tr class="contact-row">
+        <td data-label="ID">${escapeHtml(item.id)}</td>
+        <td data-label="Nom">${escapeHtml(item.nom)}</td>
+        <td data-label="Postnom">${escapeHtml(item.postnom)}</td>
+        <td data-label="Prénom">${escapeHtml(item.prenom)}</td>
+        <td class="contact-address" data-label="Adresse complète">${escapeHtml(item.adresse)}</td>
+        <td data-label="Personne à contacter">${escapeHtml(item.contactName || '-')}</td>
+        <td data-label="Numéro à contacter">${escapeHtml(item.contactPhone || '-')}</td>
+        ${hasSelectedGroup ? '' : `<td data-label="Groupe">${escapeHtml(item.groupe || 'Non défini')}</td>`}
       </tr>`).join('');
   }
 
@@ -1417,8 +1609,17 @@
     refreshAllLists();
   });
   document.getElementById('contactGroupFilter').addEventListener('change', () => {
+    contactsRequested = false;
     renderContactReportHeader();
     renderContactTable(getContactItems());
+    updateContactActions();
+  });
+  document.getElementById('showContactItemsBtn').addEventListener('click', () => {
+    if (!document.getElementById('contactGroupFilter').value) return;
+    contactsRequested = true;
+    renderContactReportHeader();
+    renderContactTable(getContactItems());
+    updateContactActions();
   });
   window.addEventListener('app-sync-updated', event => {
     if (event.detail?.database_name === 'ProclamateursDB' && event.detail?.store_name === 'groupLeaders') {

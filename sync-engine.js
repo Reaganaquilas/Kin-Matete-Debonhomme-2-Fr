@@ -8,6 +8,7 @@
   const stateKey = 'assemblee-sync-state-v2';
   const localBroadcastKey = 'assemblee-local-sync';
   const pendingAccountDeletionKey = 'assemblee-pending-account-deletions-v1';
+  const pendingRecordDeletionKey = 'assemblee-pending-record-deletions-v1';
   const memberPrivateFields = [
     'birthdate', 'age', 'contactName', 'contactPhone', 'dateNaissance', 'date_naissance',
     'datenaissance', 'datedenaissance', 'dateDeNaissance', 'date_of_birth', 'dateOfBirth',
@@ -133,6 +134,32 @@
     } catch (error) {
       console.warn('Impossible de mettre à jour la liste des suppressions de comptes :', error);
     }
+  }
+
+  function readPendingRecordDeletions() {
+    try {
+      const value = JSON.parse(localStorage.getItem(pendingRecordDeletionKey) || '{}');
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch (error) {
+      console.warn('Liste locale des suppressions de fiches invalide :', error);
+      return {};
+    }
+  }
+
+  function queueRecordDeletion(databaseName, storeName, id) {
+    const assemblyId = window.appAuth?.config?.assemblyId;
+    const recordId = String(id || '').trim();
+    if (!assemblyId || !recordId) return false;
+
+    const pending = readPendingRecordDeletions();
+    const assemblyDeletions = Array.isArray(pending[assemblyId]) ? pending[assemblyId] : [];
+    const deletion = { database_name: databaseName, store_name: storeName, record_id: recordId };
+    if (!assemblyDeletions.some(item => recordKey(item) === recordKey(deletion))) {
+      assemblyDeletions.push(deletion);
+    }
+    pending[assemblyId] = assemblyDeletions;
+    localStorage.setItem(pendingRecordDeletionKey, JSON.stringify(pending));
+    return true;
   }
 
   function showRemoteUpdateNotice(count = 1) {
@@ -558,11 +585,30 @@
       const privateDataDenied = await preparePrivateMemberData(client, assemblyId, localRows, remote, state);
       const local = new Map(localRows.map(row => [recordKey(row), row]));
       const outgoing = [];
-      let remoteApplied = 0;
       const now = new Date().toISOString();
+      const pendingRecordDeletions = readPendingRecordDeletions();
+      const queuedDeletions = new Set();
+      (Array.isArray(pendingRecordDeletions[assemblyId]) ? pendingRecordDeletions[assemblyId] : []).forEach(item => {
+        const key = recordKey(item);
+        if (!availableLocalStores.has(`${item.database_name}|${item.store_name}`)) return;
+        queuedDeletions.add(key);
+        outgoing.push({
+          assembly_id: assemblyId,
+          user_id: session.session.user.id,
+          database_name: item.database_name,
+          store_name: item.store_name,
+          record_id: item.record_id,
+          payload: remote.get(key)?.payload || {},
+          updated_at: now,
+          deleted_at: now
+        });
+        state[key] = { deletedAt: now, remoteUpdatedAt: now };
+      });
+      let remoteApplied = 0;
 
       for (const item of localRows) {
         const key = recordKey(item);
+        if (queuedDeletions.has(key)) continue;
         const localHash = fingerprint(item.payload);
         const previous = state[key];
         const remoteRow = remote.get(key);
@@ -612,6 +658,7 @@
 
       for (const [key, remoteRow] of remote) {
         if (!availableLocalStores.has(`${remoteRow.database_name}|${remoteRow.store_name}`)) continue;
+        if (queuedDeletions.has(key)) continue;
         if (!local.has(key)) {
           if (state[key] && !remoteRow.deleted_at) {
             outgoing.push({ ...remoteRow, user_id: session.session.user.id, updated_at: now, deleted_at: now, payload: remoteRow.payload });
@@ -636,6 +683,11 @@
       if (outgoing.length) {
         const { error: writeError } = await client.from('app_sync_records').upsert(outgoing, { onConflict: 'assembly_id,database_name,store_name,record_id' });
         if (writeError) throw writeError;
+        if (queuedDeletions.size) {
+          pendingRecordDeletions[assemblyId] = pendingRecordDeletions[assemblyId].filter(item => !queuedDeletions.has(recordKey(item)));
+          if (!pendingRecordDeletions[assemblyId].length) delete pendingRecordDeletions[assemblyId];
+          localStorage.setItem(pendingRecordDeletionKey, JSON.stringify(pendingRecordDeletions));
+        }
         broadcastLocalUpdate('sync-success', { reason, count: outgoing.length });
       }
 
@@ -680,7 +732,7 @@
     if (element) { element.textContent = message; element.dataset.error = isError ? 'true' : 'false'; }
     if (isError) console.warn('Synchronisation indisponible :', message);
   };
-  window.appSync = { syncNow, subscribeToRealtime };
+  window.appSync = { syncNow, subscribeToRealtime, queueDeletion: queueRecordDeletion };
   document.addEventListener('input', event => {
     if (event.isTrusted) hasUnsavedChanges = true;
   }, true);

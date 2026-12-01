@@ -77,6 +77,23 @@
       padding: 14px 16px;
     }
     .audience-preview strong { color: var(--inbox-primary); }
+    .manual-whatsapp-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .manual-whatsapp-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--inbox-line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--inbox-ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .manual-whatsapp-option .form-check-input { flex: 0 0 auto; margin: 3px 0 0; }
+    #manualWhatsappMemberField[hidden] { display: none !important; }
+    .manual-whatsapp-message { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     .recipient-choice {
       display: inline-flex !important;
       align-items: center;
@@ -110,11 +127,27 @@
     .message-card table { font-size: .92rem; }
     #inboxMessages > p { padding: 28px 18px; border: 1px dashed var(--inbox-line); border-radius: 12px; background: #fff; text-align: center; }
     @media (max-width: 700px) {
-      .page-wrap { padding: 16px 12px 32px; }
-      .page-hero { padding: 22px 18px; border-radius: 16px; }
-      #whatsappConsentPanel, #secretaryPanel, #managerPanel, #customMessagePanel { padding: 18px !important; }
+      .page-wrap { width: 100%; min-width: 0; padding: 14px 10px 28px; }
+      .page-hero { align-items: stretch !important; padding: 20px 16px; border-radius: 16px; }
+      .page-hero > div { min-width: 0; }
+      .page-hero h1 { font-size: clamp(1.35rem, 6vw, 1.8rem); overflow-wrap: anywhere; }
+      .page-hero p, .form-text, .text-muted { overflow-wrap: anywhere; }
+      .page-hero > div:last-child { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .page-hero .btn { min-width: 0; white-space: normal; }
+      #whatsappConsentPanel, #secretaryPanel, #managerPanel, #customMessagePanel { min-width: 0; padding: 16px !important; }
+      .section-heading { align-items: flex-start; }
       .message-toolbar { grid-template-columns: 1fr; }
-      .message-card { padding: 16px !important; }
+      .message-toolbar > * { min-width: 0; }
+      .message-toolbar .btn { width: 100%; }
+      .message-card { min-width: 0; padding: 14px !important; }
+      .message-card table { width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
+      .report-table { min-width: 610px; }
+      .recipient-choice { flex: 1 1 100%; }
+      .manual-whatsapp-options { grid-template-columns: minmax(0, 1fr); }
+      .manual-whatsapp-option { align-items: center; }
+      #customRecipientPreview, #customMessageStatus { min-width: 0; overflow-wrap: anywhere; }
+      #manualWhatsappAudiencePreview, #manualWhatsappStatus { min-width: 0; overflow-wrap: anywhere; }
+      #sendCustomMessageBtn { width: 100%; }
     }
   </style>
 </head>
@@ -164,11 +197,30 @@
         <div class="col-md-4">
           <button id="sendReminderBtn" type="button" class="btn btn-primary w-100" disabled>Rappel du secrétariat — disponible à partir du 5</button>
         </div>
-        <div class="col-md-6">
-          <button id="manualWhatsappBtn" type="button" class="btn btn-outline-success w-100" disabled>Préparer les rappels WhatsApp pour tous</button>
-        </div>
       </div>
-      <p class="form-text">Le suivi distingue les rapports en attente des rappels déjà envoyés. Le bouton prépare les messages WhatsApp pour les responsables, leurs adjoints et les retardataires qui n’ont pas encore reçu de rappel. Après chaque envoi manuel dans WhatsApp, confirmez-le ici. Les rappels automatiques par l’API restent réservés aux destinataires consentants.</p>
+      <p class="form-text">Le suivi distingue les rapports en attente des rappels déjà envoyés. Les rappels automatiques par l’API restent réservés aux destinataires ayant donné leur accord WhatsApp.</p>
+      <div class="manual-whatsapp-composer mt-3 pt-3 border-top">
+        <h3 class="h6 text-primary">Préparer un rappel WhatsApp</h3>
+        <p class="small text-muted">Choisissez une seule audience. Le message sera personnalisé pour chaque destinataire et le mois sélectionné ci-dessus. Les personnes sans numéro WhatsApp valide seront ignorées.</p>
+        <fieldset class="mb-3">
+          <legend class="form-label">Envoyer à</legend>
+          <div class="manual-whatsapp-options">
+            <label class="manual-whatsapp-option"><input class="form-check-input" type="radio" name="manualWhatsappAudience" value="managers" checked> Responsables de groupe et adjoints</label>
+            <label class="manual-whatsapp-option"><input class="form-check-input" type="radio" name="manualWhatsappAudience" value="member"> Un proclamateur précis</label>
+            <label class="manual-whatsapp-option"><input class="form-check-input" type="radio" name="manualWhatsappAudience" value="missing"> Tous les proclamateurs sans rapport</label>
+          </div>
+        </fieldset>
+        <div id="manualWhatsappMemberField" class="mb-3" hidden>
+          <label for="manualWhatsappMember" class="form-label">Proclamateur dont le rapport manque</label>
+          <select id="manualWhatsappMember" class="form-select" disabled>
+            <option value="">Choisir un proclamateur</option>
+          </select>
+        </div>
+        <div id="manualWhatsappAudiencePreview" class="audience-preview mb-3" role="status" aria-live="polite">
+          Choisissez un mois et affichez le suivi pour préparer les rappels.
+        </div>
+        <button id="manualWhatsappBtn" type="button" class="btn btn-outline-success" disabled>Préparer les messages WhatsApp</button>
+      </div>
       <div id="reportStatusMessage" class="mb-2" role="status"></div>
       <div id="managerReminderStatus" class="small mb-2" role="status"></div>
       <div id="manualWhatsappStatus" class="small mb-2" role="status" aria-live="polite"></div>
@@ -205,10 +257,10 @@
 
     <section id="customMessagePanel" class="card p-3 mb-4">
       <div class="section-heading mb-1">
-        <h2 class="h5 text-primary mb-0">Rédiger un message</h2>
+        <h2 class="h5 text-primary mb-0">Message dans la boîte de réception</h2>
         <span class="badge rounded-pill text-bg-light border">Un seul texte · plusieurs destinataires</span>
       </div>
-      <p class="text-muted mb-3">Choisissez une audience active, rédigez une seule fois, puis vérifiez le nombre de destinataires avant l’envoi.</p>
+      <p class="text-muted mb-3">Ce message est envoyé dans l’application. Pour les rappels de rapport par WhatsApp, utilisez les trois audiences ci-dessus.</p>
       <div class="row g-3 mb-3">
         <div class="col-md-4">
           <label for="customMessageGroup" class="form-label">Groupe</label>
@@ -281,12 +333,13 @@
       let inboxChannel = null;
       let reportChannel = null;
       let localSyncChannel = null;
-      let reportRows = { people: [], reports: [], groupLeaders: [], secretaryPhone: '' };
+      let reportRows = { people: [], reports: [], groupLeaders: [] };
       let reminderStatuses = new Map();
       let managerGroups = [];
       let manualWhatsappQueue = [];
       let manualWhatsappIndex = 0;
       let manualWhatsappCurrent = null;
+      let reportDataReady = false;
       let customRecipients = [];
       let inboxMessages = [];
       let recipientRequestVersion = 0;
@@ -807,10 +860,7 @@
           : missing
             ? `Rappeler ${missing} retard(s) — ${groupLabel}`
             : 'Tous les rapports sont reçus';
-        $('manualWhatsappBtn').disabled = reminderPending === 0 || !rows.length;
-        $('manualWhatsappBtn').textContent = reminderPending
-          ? `Préparer les rappels WhatsApp (${reminderPending} retardataire(s) sans rappel)`
-          : 'Aucun rappel WhatsApp à préparer';
+        updateManualWhatsappAudience();
       }
 
       function openWhatsappMessage(recipient, onBlocked) {
@@ -834,108 +884,179 @@
 
       function reportReminderMessage(person) {
         const memberName = formatMemberName(person.payload);
-        const variantKey = `${monthKey()}-${person.record_id}`;
-        const variantIndex = [...variantKey].reduce((total, character) => total + character.charCodeAt(0), 0) % 2;
         const groupName = String(person.payload.groupe || '').trim();
         const groupLeader = reportRows.groupLeaders.find(row =>
           String(row.payload.group || '').trim().toLocaleLowerCase('fr') === groupName.toLocaleLowerCase('fr'));
         const peopleById = new Map(reportRows.people.map(row => [String(row.record_id), row]));
         const leader = groupLeader ? peopleById.get(String(groupLeader.payload.leaderId || '')) : null;
         const adjoint = groupLeader ? peopleById.get(String(groupLeader.payload.adjointId || '')) : null;
-        const leaderName = nameFromPayload(leader?.payload, String(groupLeader?.payload.leaderName || '').trim() || 'du groupe');
-        const adjointName = nameFromPayload(adjoint?.payload, String(groupLeader?.payload.adjointName || '').trim() || 'du groupe');
+        const leaderName = nameFromPayload(leader?.payload, String(groupLeader?.payload.leaderName || '').trim());
+        const adjointName = nameFromPayload(adjoint?.payload, String(groupLeader?.payload.adjointName || '').trim());
         const leaderPhone = String(leader?.payload.telephone || '').trim();
         const adjointPhone = String(adjoint?.payload.telephone || '').trim();
-        const secretaryPhones = reportRows.secretaryPhone.split(' / ').filter(Boolean);
-        const secretaryContact = secretaryPhones.length > 1
-          ? `au secrétariat aux numéros ${secretaryPhones.join(' / ')}`
-          : secretaryPhones.length === 1
-            ? `au secrétariat au numéro ${secretaryPhones[0]}`
-            : 'au secrétariat (numéro non renseigné)';
-        const reminderRequest = variantIndex === 0
-          ? 'Votre rapport d’activité de prédication pour'
-          : 'Nous n’avons pas encore reçu votre rapport d’activité de prédication pour';
-        const reminderAction = variantIndex === 0
-          ? 'Merci de le transmettre dès que possible'
-          : 'Nous vous prions de bien vouloir le transmettre dès que possible';
-        return `${politeOpening(person.payload)} ${memberName}, nous espérons que vous vous portez bien, ainsi que votre famille. ${reminderRequest} ${reportMonthLabel(monthKey())}${variantIndex === 0 ? ' n’a pas encore été reçu' : ''}. ${reminderAction} à votre responsable ${leaderName}${leaderPhone ? ` — ${leaderPhone}` : ''} ou à son adjoint ${adjointName}${adjointPhone ? ` — ${adjointPhone}` : ''}. Il est préférable de passer par le responsable ou son adjoint. À défaut, vous pouvez le remettre ${secretaryContact}. Merci aussi pour les rapports des mois précédents déjà transmis. ${politeClosing}`;
+        const contacts = [];
+        if (leaderName || normalizePhone(leaderPhone)) {
+          contacts.push(`votre responsable de groupe${leaderName ? ` ${leaderName}` : ''}${normalizePhone(leaderPhone) ? ` (${leaderPhone})` : ''}`);
+        }
+        if (adjointName || normalizePhone(adjointPhone)) {
+          contacts.push(`son adjoint${adjointName ? ` ${adjointName}` : ''}${normalizePhone(adjointPhone) ? ` (${adjointPhone})` : ''}`);
+        }
+        const deliveryContact = contacts.length
+          ? contacts.join(' ou ')
+          : 'votre responsable de groupe ou à son adjoint';
+        return `${reportGreeting(person.payload)} nous n’avons pas encore reçu votre rapport de service pour le mois de ${reportMonthLabel(monthKey())}. Si possible, merci de le transmettre à ${deliveryContact}. Bonne suite de temps à vous !`;
       }
 
-      function buildManualWhatsappQueue() {
-        const reportsByMember = new Set(reportRows.reports.map(reportIdentity));
-        const peopleById = new Map(reportRows.people.map(row => [String(row.record_id), row]));
-        const groupFilter = selectedGroup().trim().toLocaleLowerCase('fr');
-        const groupSummary = new Map();
-        reportRows.people.forEach(person => {
-          const groupName = String(person.payload.groupe || '').trim();
-          if (!groupName || (groupFilter && groupName.toLocaleLowerCase('fr') !== groupFilter)) return;
-          const summary = groupSummary.get(groupName) || { total: 0, pending: 0, pendingNames: [], unreminded: 0, unremindedNames: [] };
-          summary.total += 1;
-          if (!reportsByMember.has(String(person.record_id))) {
-            summary.pending += 1;
-            summary.pendingNames.push(formatMemberName(person.payload));
-            if (!reminderStatuses.get(String(person.record_id))?.reminderSent) {
-              summary.unreminded += 1;
-              summary.unremindedNames.push(formatMemberName(person.payload));
-            }
-          }
-          groupSummary.set(groupName, summary);
-        });
-        groupSummary.forEach(summary => {
-          summary.pendingNames.sort((left, right) => left.localeCompare(right, 'fr', { sensitivity: 'base' }));
-          summary.unremindedNames.sort((left, right) => left.localeCompare(right, 'fr', { sensitivity: 'base' }));
-        });
+      function reportGreeting(payload) {
+        const sex = String(payload?.sexe || '').trim().toLocaleUpperCase('fr');
+        const honorific = ['F', 'FEMME', 'FÉMININ'].includes(sex)
+          ? 'chère sœur'
+          : ['M', 'HOMME', 'MASCULIN'].includes(sex)
+            ? 'cher frère'
+            : '';
+        const name = formatMemberName(payload);
+        return `${timeGreeting()}${honorific ? ` ${honorific}` : ''} ${name},`;
+      }
 
-        const queue = [];
-        const managerMessages = new Map();
+      function getMissingReportPeople() {
+        const reportsByMember = new Set(reportRows.reports.map(reportIdentity));
+        const groupFilter = selectedGroup().trim().toLocaleLowerCase('fr');
+        return reportRows.people.filter(person => {
+          const groupName = String(person.payload.groupe || '').trim();
+          return (!groupFilter || groupName.toLocaleLowerCase('fr') === groupFilter)
+            && !reportsByMember.has(String(person.record_id));
+        });
+      }
+
+      function managerReminderMessage(manager, role, groups) {
+        const month = reportMonthLabel(monthKey());
+        const groupNames = groups.sort((left, right) => left.localeCompare(right, 'fr', { sensitivity: 'base' }));
+        const groupDescription = groupNames.length === 1
+          ? `le rapport de prédication de votre groupe ${groupNames[0]}`
+          : `les rapports de prédication de vos groupes ${groupNames.join(', ')}`;
+        if (role === 'adjoint') {
+          const collaboration = groupNames.length === 1 ? 'le responsable de votre groupe' : 'les responsables de vos groupes';
+          return `${reportGreeting(manager.payload)} merci de collaborer avec ${collaboration} afin de nous faire parvenir ${groupDescription} pour le mois de ${month}. Bonne suite de temps à vous !`;
+        }
+        return `${reportGreeting(manager.payload)} nous vous prions de bien vouloir nous faire parvenir ${groupDescription} pour le mois de ${month}. Bonne suite de temps à vous !`;
+      }
+
+      function buildManagerWhatsappQueue(missingPeople) {
+        const peopleById = new Map(reportRows.people.map(row => [String(row.record_id), row]));
+        const groupsWithMissingReports = new Set(missingPeople
+          .map(person => String(person.payload.groupe || '').trim().toLocaleLowerCase('fr'))
+          .filter(Boolean));
+        const recipients = new Map();
         reportRows.groupLeaders.forEach(row => {
           const groupName = String(row.payload.group || '').trim();
-          const summary = groupSummary.get(groupName);
-          if (!summary?.unreminded) return;
-          ['leaderId', 'adjointId'].forEach(field => {
+          if (!groupsWithMissingReports.has(groupName.toLocaleLowerCase('fr'))) return;
+          [['leaderId', 'leader'], ['adjointId', 'adjoint']].forEach(([field, role]) => {
             const manager = peopleById.get(String(row.payload[field] || ''));
             const phone = normalizePhone(manager?.payload.telephone);
             if (!manager || !phone) return;
-            const key = phone;
-            const groups = managerMessages.get(key) || { manager, phone, groups: [] };
-            if (!groups.groups.some(item => item.groupName.toLocaleLowerCase('fr') === groupName.toLocaleLowerCase('fr'))) {
-              groups.groups.push({ groupName, ...summary });
-            }
-            managerMessages.set(key, groups);
+            const key = `${manager.record_id}:${role}`;
+            const recipient = recipients.get(key) || { manager, role, phone, groups: new Set() };
+            recipient.groups.add(groupName);
+            recipients.set(key, recipient);
           });
         });
-        managerMessages.forEach(({ manager, phone, groups }) => {
-          const groupDetails = groups.map(item =>
-            `${item.groupName} : ${item.total - item.pending}/${item.total} rapport(s) remis, ${item.pending} en attente\n`
-              + `Proclamateurs n’ayant pas encore reçu le rappel :\n${item.unremindedNames.map((name, index) => `${index + 1}) ${name}`).join('\n')}`
-          ).join('\n');
-          queue.push({
+        return [...recipients.values()].map(({ manager, role, phone, groups }) => ({
             name: formatMemberName(manager.payload),
             phone,
-            message: `${politeOpening(manager.payload)} ${formatMemberName(manager.payload)}, nous espérons que vous vous portez bien, ainsi que votre famille. Nous vous contactons au sujet du bilan des rapports pour ${reportMonthLabel(monthKey())} :\n${groupDetails}\nMerci de contacter courtoisement les proclamateurs concernés et de les encourager à transmettre leur rapport. ${politeClosing}`,
-          });
-        });
+            message: managerReminderMessage(manager, role, [...groups])
+          }));
+      }
 
-        reportRows.people
-          .filter(person => (!groupFilter || String(person.payload.groupe || '').trim().toLocaleLowerCase('fr') === groupFilter)
-            && !reportsByMember.has(String(person.record_id))
-            && !reminderStatuses.get(String(person.record_id))?.reminderSent)
+      function buildManualWhatsappQueue() {
+        if (!reportDataReady) return [];
+        const missingPeople = getMissingReportPeople();
+        const audience = document.querySelector('input[name="manualWhatsappAudience"]:checked')?.value || 'managers';
+        if (audience === 'managers') return buildManagerWhatsappQueue(missingPeople);
+        if (audience === 'member') {
+          const selectedMember = $('manualWhatsappMember').value;
+          const person = missingPeople.find(item => String(item.record_id) === selectedMember);
+          if (!person) return [];
+          const phone = normalizePhone(person.payload.telephone);
+          return phone ? [{
+            name: formatMemberName(person.payload),
+            phone,
+            proclamateurId: String(person.record_id),
+            message: reportReminderMessage(person)
+          }] : [];
+        }
+        return missingPeople.flatMap(person => {
+          const phone = normalizePhone(person.payload.telephone);
+          return phone ? [{
+            name: formatMemberName(person.payload),
+            phone,
+            proclamateurId: String(person.record_id),
+            message: reportReminderMessage(person)
+          }] : [];
+        });
+      }
+
+      function updateManualWhatsappAudience() {
+        const audience = document.querySelector('input[name="manualWhatsappAudience"]:checked')?.value || 'managers';
+        const memberField = $('manualWhatsappMemberField');
+        const memberSelect = $('manualWhatsappMember');
+        const previousMember = memberSelect.value;
+        const missingPeople = reportDataReady ? getMissingReportPeople() : [];
+        memberField.hidden = audience !== 'member';
+        memberSelect.disabled = audience !== 'member' || !reportDataReady;
+        memberSelect.replaceChildren();
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = reportDataReady
+          ? missingPeople.length ? 'Choisir un proclamateur' : 'Aucun rapport manquant pour ce mois'
+          : 'Afficher le suivi du mois avant de choisir';
+        memberSelect.appendChild(placeholder);
+        missingPeople
+          .slice()
+          .sort((left, right) => formatMemberName(left.payload).localeCompare(formatMemberName(right.payload), 'fr', { sensitivity: 'base' }))
           .forEach(person => {
+            const option = document.createElement('option');
+            option.value = String(person.record_id);
             const phone = normalizePhone(person.payload.telephone);
-            if (!phone) return;
-            queue.push({
-              name: formatMemberName(person.payload),
-              phone,
-              proclamateurId: String(person.record_id),
-              message: reportReminderMessage(person),
-            });
+            option.textContent = `${formatMemberName(person.payload)}${person.payload.groupe ? ` — ${person.payload.groupe}` : ''}${phone ? '' : ' — téléphone manquant'}`;
+            option.disabled = !phone;
+            memberSelect.appendChild(option);
           });
-        return queue;
+        if ([...memberSelect.options].some(option => option.value === previousMember && !option.disabled)) {
+          memberSelect.value = previousMember;
+        }
+
+        const queue = buildManualWhatsappQueue();
+        const preview = $('manualWhatsappAudiencePreview');
+        preview.replaceChildren();
+        const summary = document.createElement('strong');
+        if (!reportDataReady) {
+          summary.textContent = 'Affichez le suivi pour charger les rapports du mois.';
+          preview.appendChild(summary);
+        } else if (queue.length) {
+          summary.textContent = `${queue.length} message(s) personnalisé(s) prêt(s) à préparer.`;
+          const example = document.createElement('p');
+          example.className = 'manual-whatsapp-message';
+          example.textContent = queue[0].message;
+          preview.append(summary, example);
+        } else {
+          summary.textContent = audience === 'member' && missingPeople.length
+            ? 'Choisissez un proclamateur dont le rapport manque et qui a un numéro valide.'
+            : audience === 'managers'
+              ? 'Aucun responsable ou adjoint à contacter pour ce groupe (rapport déjà reçu ou numéro manquant).'
+              : 'Aucun rapport manquant avec un numéro WhatsApp valide pour cette sélection.';
+          preview.appendChild(summary);
+        }
+        const queuePending = Boolean(manualWhatsappCurrent) || manualWhatsappIndex < manualWhatsappQueue.length;
+        $('manualWhatsappBtn').disabled = !reportDataReady || !queue.length || !client || queuePending;
+        $('manualWhatsappBtn').textContent = queue.length
+          ? `Préparer ${queue.length} message(s) WhatsApp`
+          : 'Préparer les messages WhatsApp';
       }
 
       function openNextManualWhatsapp() {
         if (manualWhatsappCurrent || manualWhatsappIndex >= manualWhatsappQueue.length) return;
         manualWhatsappCurrent = manualWhatsappQueue[manualWhatsappIndex];
+        $('manualWhatsappBtn').disabled = true;
         const opened = openWhatsappMessage(manualWhatsappCurrent);
         updateManualWhatsappProgress(manualWhatsappCurrent, opened);
       }
@@ -960,10 +1081,17 @@
         manualWhatsappCurrent = null;
         $('manualWhatsappNextBtn').hidden = true;
         if (!manualWhatsappQueue.length) {
-          $('manualWhatsappStatus').textContent = 'Aucun destinataire avec un numéro valide n’attend actuellement un rappel.';
+          $('manualWhatsappStatus').textContent = 'Aucun destinataire avec un rapport manquant et un numéro WhatsApp valide pour cette audience.';
           return;
         }
-        $('manualWhatsappStatus').textContent = `${manualWhatsappQueue.length} message(s) préparé(s) pour les responsables, adjoints et proclamateurs qui n’ont pas encore reçu de rappel. Chaque envoi manuel doit être confirmé ici après l’envoi dans WhatsApp.`;
+        $('manualWhatsappBtn').disabled = true;
+        const audience = document.querySelector('input[name="manualWhatsappAudience"]:checked')?.value || 'managers';
+        const audienceLabel = audience === 'managers'
+          ? 'les responsables et adjoints des groupes concernés'
+          : audience === 'member'
+            ? 'le proclamateur sélectionné'
+            : 'les proclamateurs dont le rapport manque';
+        $('manualWhatsappStatus').textContent = `${manualWhatsappQueue.length} message(s) personnalisé(s) préparé(s) pour ${audienceLabel}. Envoyez chaque message dans WhatsApp, puis confirmez ici.`;
         $('manualWhatsappNextBtn').textContent = `Ouvrir le prochain message WhatsApp (${manualWhatsappQueue.length} restant(s))`;
         $('manualWhatsappNextBtn').hidden = false;
         openNextManualWhatsapp();
@@ -995,7 +1123,7 @@
         renderReportStatus();
         if (manualWhatsappIndex >= manualWhatsappQueue.length) {
           button.hidden = true;
-          $('manualWhatsappStatus').textContent = 'Merci. Le suivi des rappels WhatsApp est à jour.';
+          $('manualWhatsappStatus').textContent = 'La série de messages WhatsApp est terminée.';
           return;
         }
         button.textContent = `Ouvrir le prochain message WhatsApp (${manualWhatsappQueue.length - manualWhatsappIndex} restant(s))`;
@@ -1078,15 +1206,16 @@
       async function loadReportStatus() {
         if (!isSecretary()) return;
         const month = monthKey();
+        reportDataReady = false;
         resetManualWhatsappQueue();
-        $('manualWhatsappBtn').disabled = true;
+        updateManualWhatsappAudience();
         if (!/^\d{4}-\d{2}$/.test(month)) {
           $('reportStatusMessage').textContent = 'Choisissez un mois valide.';
           return;
         }
         $('reportStatusMessage').textContent = 'Chargement du suivi…';
         $('sendReminderBtn').disabled = true;
-        reportRows = { people: [], reports: [], groupLeaders: [], secretaryPhone: '' };
+        reportRows = { people: [], reports: [], groupLeaders: [] };
         renderReportStatus();
         const [peopleResult, reportsResult, leadersResult] = await Promise.all([
           client.from('app_sync_records').select('record_id,payload').eq('assembly_id', assemblyId)
@@ -1100,10 +1229,6 @@
         if (peopleResult.error) return showError($('reportStatusMessage'), peopleResult.error);
         if (reportsResult.error) return showError($('reportStatusMessage'), reportsResult.error);
         if (leadersResult.error) return showError($('reportStatusMessage'), leadersResult.error);
-        const { data: secretaryPhone, error: secretaryContactError } = await client.rpc('get_assembly_secretary_contact', {
-          target_assembly_id: assemblyId
-        });
-        if (secretaryContactError) return showError($('reportStatusMessage'), secretaryContactError);
         const { data: reminderStatus, error: reminderStatusError } = await client.rpc('get_assembly_report_reminder_status', {
           target_assembly_id: assemblyId,
           target_month: month,
@@ -1115,8 +1240,7 @@
         reportRows = {
           people: peopleResult.data || [],
           reports: reportsResult.data || [],
-          groupLeaders: leadersResult.data || [],
-          secretaryPhone: String(secretaryPhone || '').trim()
+          groupLeaders: leadersResult.data || []
         };
         const { data: groupStatuses, error: groupStatusError } = await client.rpc('get_my_assembly_report_groups', {
           target_assembly_id: assemblyId,
@@ -1130,6 +1254,7 @@
         $('managerReminderStatus').textContent = statusRows.length
           ? `Suivi responsables/adjoints : ${statusRows.filter(item => item.pending === 0).length} groupe(s) terminé(s), ${statusRows.filter(item => item.pending > 0 && item.triggeredAt).length} groupe(s) avec rappel déclenché, ${groupsWithoutReminder.length} groupe(s) sans rappel déclenché${groupsWithoutReminder.length ? ` (${groupsWithoutReminder.join(', ')})` : ''}.`
           : '';
+        reportDataReady = true;
         const previousGroup = selectedGroup();
         const groups = [...new Set((isSecretary()
           ? reportRows.people.map(row => String(row.payload.groupe || '').trim()).filter(Boolean)
@@ -1258,6 +1383,16 @@
         $('reportGroup').addEventListener('change', () => {
           resetManualWhatsappQueue();
           renderReportStatus();
+        });
+        document.querySelectorAll('input[name="manualWhatsappAudience"]').forEach(input => {
+          input.addEventListener('change', () => {
+            resetManualWhatsappQueue();
+            updateManualWhatsappAudience();
+          });
+        });
+        $('manualWhatsappMember').addEventListener('change', () => {
+          resetManualWhatsappQueue();
+          updateManualWhatsappAudience();
         });
         $('managerReportMonth').addEventListener('change', loadManagerGroups);
         $('managerReportGroup').addEventListener('change', renderManagerStatus);
