@@ -27,7 +27,7 @@
       color: var(--inbox-ink);
       font-family: "Manrope", "Segoe UI", sans-serif;
     }
-    .page-wrap { max-width: 1160px; margin: 0 auto; padding: 30px 20px 56px; }
+    .page-wrap { display: flex; flex-direction: column; max-width: 1160px; margin: 0 auto; padding: 30px 20px 56px; }
     .page-hero {
       position: relative;
       overflow: hidden;
@@ -62,6 +62,27 @@
       box-shadow: 0 8px 24px rgba(31, 55, 68, .055);
     }
     #whatsappConsentPanel, #secretaryPanel, #managerPanel, #customMessagePanel { padding: 24px !important; }
+    #workspaceNav { order: 1; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    #inboxPanel { order: 2; }
+    #secretaryPanel, #managerPanel { order: 3; }
+    #customMessagePanel { order: 4; }
+    #whatsappConsentPanel { order: 5; }
+    .workspace-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 14px;
+      border: 1px solid var(--inbox-line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--inbox-primary);
+      font-size: .9rem;
+      font-weight: 750;
+      text-decoration: none;
+      transition: background .16s ease, border-color .16s ease;
+    }
+    .workspace-link:hover { border-color: #9db8c2; background: #f3f8fa; color: var(--inbox-primary); }
     #whatsappConsentPanel { border-left: 4px solid #83a9b5 !important; }
     #secretaryPanel, #managerPanel { border-top: 3px solid #d4e5e9 !important; }
     #customMessagePanel { border-top: 4px solid var(--inbox-primary) !important; }
@@ -111,9 +132,73 @@
     #customMessageBody { min-height: 150px; resize: vertical; }
     .form-text, .text-muted { color: var(--inbox-muted) !important; }
     .message-body { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
-    .report-table { --bs-table-striped-bg: #f7f9fa; }
-    .report-table thead th { position: sticky; top: 0; z-index: 1; background: #edf3f5; color: #354d5a; }
-    .report-table td, .report-table th { padding: 11px 12px; vertical-align: middle; }
+    .report-overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+    .report-stat {
+      min-width: 0;
+      padding: 13px 15px;
+      border: 1px solid var(--inbox-line);
+      border-radius: 12px;
+      background: #f8fafb;
+    }
+    .report-stat strong { display: block; color: var(--inbox-primary); font-size: 1.3rem; line-height: 1.2; }
+    .report-stat span { display: block; margin-top: 4px; color: var(--inbox-muted); font-size: .82rem; }
+    .report-sections, .inbox-sections { display: grid; gap: 10px; margin-top: 14px; }
+    .report-disclosure, .inbox-disclosure, .composer-disclosure {
+      overflow: hidden;
+      border: 1px solid var(--inbox-line);
+      border-radius: 13px;
+      background: #fff;
+    }
+    .report-disclosure > summary, .inbox-disclosure > summary, .composer-disclosure > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 56px;
+      padding: 14px 16px;
+      color: var(--inbox-primary);
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+    }
+    .report-disclosure > summary::-webkit-details-marker, .inbox-disclosure > summary::-webkit-details-marker,
+    .composer-disclosure > summary::-webkit-details-marker { display: none; }
+    .report-disclosure > summary::after, .inbox-disclosure > summary::after, .composer-disclosure > summary::after {
+      content: "+";
+      flex: 0 0 auto;
+      color: var(--inbox-muted);
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+    .report-disclosure[open] > summary::after, .inbox-disclosure[open] > summary::after,
+    .composer-disclosure[open] > summary::after { content: "−"; }
+    .disclosure-count { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: #edf3f5; color: var(--inbox-primary); font-size: .82rem; }
+    .report-list, .inbox-list, .composer-content { padding: 0 16px 16px; }
+    .report-person-list { display: grid; gap: 9px; }
+    .report-person-card, .manager-group-card {
+      padding: 13px 14px;
+      border: 1px solid var(--inbox-line);
+      border-radius: 11px;
+      background: #fff;
+    }
+    .report-person-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .report-person-card h4, .manager-group-card h4 { margin: 0; color: var(--inbox-ink); font-size: .98rem; font-weight: 800; }
+    .report-person-meta { color: var(--inbox-muted); font-size: .86rem; }
+    .report-message-preview { flex: 1 1 100%; }
+    .report-message-preview > summary { color: var(--inbox-primary); font-size: .85rem; font-weight: 700; cursor: pointer; }
+    .report-message-preview p { margin: 8px 0 0; color: var(--inbox-muted); font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .manager-group-list { display: grid; gap: 12px; }
+    .manager-reminder-person { padding: 10px 0; border-top: 1px solid var(--inbox-line); }
+    .manager-reminder-person:first-of-type { margin-top: 10px; }
+    .manager-reminder-person strong { display: block; color: var(--inbox-primary); }
+    .manager-reminder-person p { margin: 6px 0 0; color: var(--inbox-muted); font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .inbox-disclosure { order: 0; }
+    .inbox-disclosure > summary { min-height: 60px; }
+    .inbox-category-copy { display: block; margin-top: 3px; color: var(--inbox-muted); font-size: .8rem; font-weight: 500; }
+    .composer-disclosure { border: 0; background: transparent; overflow: visible; }
+    .composer-disclosure > summary { margin: -4px 0 12px; padding: 13px 15px; border: 1px solid var(--inbox-line); border-radius: 12px; background: #f8fafb; }
+    .composer-content { padding: 0; }
+    .message-section-empty { padding: 16px; color: var(--inbox-muted); text-align: center; }
     .unread { border-left: 4px solid var(--inbox-primary); }
     .message-toolbar {
       display: grid;
@@ -141,7 +226,10 @@
       .message-toolbar .btn { width: 100%; }
       .message-card { min-width: 0; padding: 14px !important; }
       .message-card table { width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
-      .report-table { min-width: 610px; }
+      .report-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .report-stat { padding: 11px 12px; }
+      .report-disclosure > summary, .inbox-disclosure > summary, .composer-disclosure > summary { padding: 13px 12px; }
+      .report-list, .inbox-list { padding: 0 12px 12px; }
       .recipient-choice { flex: 1 1 100%; }
       .manual-whatsapp-options { grid-template-columns: minmax(0, 1fr); }
       .manual-whatsapp-option { align-items: center; }
@@ -164,6 +252,12 @@
       </div>
     </header>
 
+    <nav id="workspaceNav" aria-label="Sections de la messagerie">
+      <a class="workspace-link" href="#inboxPanel">Messages reçus</a>
+      <a class="workspace-link" id="reportsNavLink" href="#secretaryPanel" hidden>Suivi des rapports</a>
+      <a class="workspace-link" href="#customMessagePanel">Écrire un message</a>
+    </nav>
+
     <section id="whatsappConsentPanel" class="card p-3 mb-4" aria-labelledby="whatsappConsentTitle">
       <h2 id="whatsappConsentTitle" class="h5 text-primary">Rappels WhatsApp</h2>
       <p class="mb-2">Les rappels WhatsApp sont facultatifs. En activant cette option, vous acceptez de recevoir des messages liés à vos rapports de prédication sur le numéro de téléphone de votre fiche. Après votre accord, cette demande disparaîtra. Pour retirer votre accord, répondez STOP à un message WhatsApp.</p>
@@ -179,7 +273,7 @@
 
     <section id="secretaryPanel" class="card p-3 mb-4" hidden>
       <h2 class="h5 text-primary">Suivi des rapports — secrétaire</h2>
-      <p class="text-muted">Deux jours avant la fin du mois, les proclamateurs sont invités à préparer leur rapport. Le 3, les responsables et adjoints reçoivent le bilan de leur groupe; si aucun rappel n’est déclenché, ils sont relancés le 4. Les retardataires reçoivent un rappel automatique les 5 et 10. Le secrétariat peut déclencher d’autres rappels à partir du 5, y compris après le 10. WhatsApp reste soumis à l’accord explicite du destinataire.</p>
+      <p class="text-muted">Choisissez le mois et, si nécessaire, un groupe. Les listes de personnes restent masquées jusqu’à l’ouverture de leur section. Les responsables et adjoints sont séparés des proclamateurs; le rappel WhatsApp exige le consentement du destinataire.</p>
       <div class="row g-2 align-items-end mb-3">
         <div class="col-sm-5 col-md-4">
           <label for="reportMonth" class="form-label">Mois du rapport</label>
@@ -199,8 +293,9 @@
         </div>
       </div>
       <p class="form-text">Le suivi distingue les rapports en attente des rappels déjà envoyés. Les rappels automatiques par l’API restent réservés aux destinataires ayant donné leur accord WhatsApp.</p>
-      <div class="manual-whatsapp-composer mt-3 pt-3 border-top">
-        <h3 class="h6 text-primary">Préparer un rappel WhatsApp</h3>
+      <details class="composer-disclosure mt-3 pt-3 border-top">
+        <summary>Préparer un rappel WhatsApp</summary>
+        <div class="composer-content">
         <p class="small text-muted">Choisissez une seule audience. Le message sera personnalisé pour chaque destinataire et le mois sélectionné ci-dessus. Les personnes sans numéro WhatsApp valide seront ignorées.</p>
         <fieldset class="mb-3">
           <legend class="form-label">Envoyer à</legend>
@@ -220,16 +315,29 @@
           Choisissez un mois et affichez le suivi pour préparer les rappels.
         </div>
         <button id="manualWhatsappBtn" type="button" class="btn btn-outline-success" disabled>Préparer les messages WhatsApp</button>
-      </div>
+        </div>
+      </details>
       <div id="reportStatusMessage" class="mb-2" role="status"></div>
-      <div id="managerReminderStatus" class="small mb-2" role="status"></div>
       <div id="manualWhatsappStatus" class="small mb-2" role="status" aria-live="polite"></div>
       <button id="manualWhatsappNextBtn" type="button" class="btn btn-sm btn-success mb-3" hidden></button>
-      <div class="table-responsive">
-        <table class="table table-sm table-striped report-table mb-0">
-          <thead><tr><th>Proclamateur</th><th>Groupe</th><th>État</th><th>Rapport</th><th>Rappel WhatsApp</th></tr></thead>
-          <tbody id="reportStatusBody"><tr><td colspan="5" class="text-muted">Chargement du suivi…</td></tr></tbody>
-        </table>
+      <div id="reportOverview" class="report-overview" aria-live="polite"></div>
+      <div class="report-sections">
+        <details id="managerReminderSection" class="report-disclosure">
+          <summary><span>Responsables et adjoints — groupes en attente</span><span id="managerReminderCount" class="disclosure-count">0</span></summary>
+          <div id="managerReminderList" class="report-list"></div>
+        </details>
+        <details id="reportNoReminderSection" class="report-disclosure">
+          <summary><span>Rapport attendu — aucun rappel envoyé</span><span id="reportNoReminderCount" class="disclosure-count">0</span></summary>
+          <div id="reportNoReminderList" class="report-list"></div>
+        </details>
+        <details id="reportRemindedSection" class="report-disclosure">
+          <summary><span>Rapport attendu — rappel déjà envoyé</span><span id="reportRemindedCount" class="disclosure-count">0</span></summary>
+          <div id="reportRemindedList" class="report-list"></div>
+        </details>
+        <details id="reportReceivedSection" class="report-disclosure">
+          <summary><span>Rapports reçus</span><span id="reportReceivedCount" class="disclosure-count">0</span></summary>
+          <div id="reportReceivedList" class="report-list"></div>
+        </details>
       </div>
     </section>
 
@@ -253,14 +361,29 @@
         </div>
       </div>
       <div id="managerReportStatus" role="status"></div>
+      <div class="report-sections">
+        <details class="report-disclosure">
+          <summary><span>En attente — aucun rappel envoyé</span><span id="managerNoReminderCount" class="disclosure-count">0</span></summary>
+          <div id="managerNoReminderList" class="report-list"></div>
+        </details>
+        <details class="report-disclosure">
+          <summary><span>En attente — rappel déjà envoyé</span><span id="managerRemindedCount" class="disclosure-count">0</span></summary>
+          <div id="managerRemindedList" class="report-list"></div>
+        </details>
+      </div>
     </section>
 
-    <section id="customMessagePanel" class="card p-3 mb-4">
-      <div class="section-heading mb-1">
-        <h2 class="h5 text-primary mb-0">Message dans la boîte de réception</h2>
-        <span class="badge rounded-pill text-bg-light border">Un seul texte · plusieurs destinataires</span>
-      </div>
+    <details id="customMessagePanel" class="card mb-4 composer-disclosure">
+      <summary>
+        <span><strong>Écrire un message dans l’application</strong><small class="inbox-category-copy">Un texte modifiable · plusieurs destinataires</small></span>
+        <span class="badge rounded-pill text-bg-light border">Boîte de réception</span>
+      </summary>
+      <div class="composer-content">
       <p class="text-muted mb-3">Ce message est envoyé dans l’application. Pour les rappels de rapport par WhatsApp, utilisez les trois audiences ci-dessus.</p>
+      <div class="mb-3">
+        <button id="prepareManagerMessageBtn" type="button" class="btn btn-outline-primary">Rédiger un message aux responsables et adjoints</button>
+        <div class="form-text">Prépare un texte commun modifiable et sélectionne les responsables et adjoints de tous les groupes. Vérifiez les noms affichés avant l’envoi.</div>
+      </div>
       <div class="row g-3 mb-3">
         <div class="col-md-4">
           <label for="customMessageGroup" class="form-label">Groupe</label>
@@ -300,9 +423,10 @@
         <button id="sendCustomMessageBtn" type="button" class="btn btn-primary px-4" disabled>Envoyer le message</button>
         <span id="customMessageStatus" class="small text-muted" role="status" aria-live="polite"></span>
       </div>
-    </section>
+      </div>
+    </details>
 
-    <section aria-labelledby="messagesTitle">
+    <section id="inboxPanel" aria-labelledby="messagesTitle">
       <div class="section-heading mb-3">
         <h2 id="messagesTitle" class="h5 mb-0">Boîte de réception <span id="unreadBadge" class="badge rounded-pill bg-warning text-dark" hidden>0</span></h2>
         <span id="messageCount" class="small text-muted"></span>
@@ -314,14 +438,16 @@
         <select id="messageFilter" class="form-select">
           <option value="all">Tous les messages</option>
           <option value="unread">Non lus</option>
-          <option value="rappel_rapport">Rappels de rapports</option>
-          <option value="rapport_groupe">Suivis de groupe</option>
-          <option value="suivi_pastoral">Suivi pastoral</option>
-          <option value="message_personnel">Messages reçus</option>
+          <option value="reminders">Rappels de rapports</option>
+          <option value="access">Messages d’accès</option>
+          <option value="received">Messages reçus</option>
+          <option value="reports">Rapports et suivis</option>
+          <option value="pastoral">Suivi pastoral</option>
+          <option value="other">Autres messages</option>
         </select>
         <button type="button" id="clearMessageSearchBtn" class="btn btn-outline-secondary">Effacer</button>
       </div>
-      <div id="inboxMessages" aria-live="polite"><p class="text-muted">Chargement des messages…</p></div>
+      <div id="inboxMessages" class="inbox-sections" aria-live="polite"><p class="message-section-empty">Chargement des messages…</p></div>
     </section>
   </main>
 
@@ -342,6 +468,8 @@
       let reportDataReady = false;
       let customRecipients = [];
       let inboxMessages = [];
+      let openInboxSections = new Set();
+      let reportGroupStatuses = [];
       let recipientRequestVersion = 0;
       let messageLoadError = '';
 
@@ -356,6 +484,17 @@
       };
       const nameFromPayload = (payload, fallback = '') =>
         [payload?.nom, payload?.postnom, payload?.prenom].filter(Boolean).join(' ').trim() || fallback;
+      const normalizePersonName = value => String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLocaleLowerCase('fr');
+      const normalizeGroupName = value => String(value || '').trim().toLocaleLowerCase('fr');
+      const normalizeMemberId = value => String(value || '').trim().replace(/^[^_]+_/, '');
+      const sameMemberId = (left, right) => Boolean(String(left || '').trim() && String(right || '').trim())
+        && (String(left).trim() === String(right).trim()
+          || normalizeMemberId(left) === normalizeMemberId(right));
       const reportMonthLabel = month => {
         const date = new Date(`${month}-01T00:00:00Z`);
         return Number.isNaN(date.getTime())
@@ -450,6 +589,31 @@
           : 'Votre accord WhatsApp est retiré.';
       }
 
+      const inboxSectionDefinitions = [
+        { key: 'reminders', title: 'Rappels de rapports', description: 'Rappels automatiques et suivis de rapports.' },
+        { key: 'access', title: 'Messages d’accès', description: 'Décisions concernant les demandes d’accès.' },
+        { key: 'received', title: 'Messages reçus', description: 'Messages personnels qui vous sont adressés.' },
+        { key: 'reports', title: 'Rapports et bilans', description: 'Rapports reçus, bilans et suivis de groupe.' },
+        { key: 'pastoral', title: 'Suivi pastoral', description: 'Autres informations de suivi.' },
+        { key: 'other', title: 'Autres messages', description: 'Messages classés dans une autre catégorie.' }
+      ];
+
+      function messageSectionKey(message) {
+        const category = String(message.category || '');
+        const normalizedTitle = String(message.title || '')
+          .toLocaleLowerCase('fr')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim();
+        if (category === 'rappel_rapport') return 'reminders';
+        if (message.metadata?.actionKey || normalizedTitle.startsWith('demande d acces')) return 'access';
+        if (category === 'message_personnel') return 'received';
+        if (['rapport_personnel', 'rapport_recu', 'rapport_groupe'].includes(category)) return 'reports';
+        if (category === 'suivi_pastoral') return 'pastoral';
+        return 'other';
+      }
+
       function renderMessages(messages) {
         const container = $('inboxMessages');
         if (messageLoadError) {
@@ -468,7 +632,7 @@
         const filter = $('messageFilter').value;
         const filteredMessages = messages.filter(message => {
           if (filter === 'unread' && message.read_at) return false;
-          if (filter !== 'all' && filter !== 'unread' && message.category !== filter) return false;
+          if (filter !== 'all' && filter !== 'unread' && messageSectionKey(message) !== filter) return false;
           if (!query) return true;
           return `${message.title || ''} ${message.body || ''}`.toLocaleLowerCase('fr').includes(query);
         });
@@ -478,13 +642,44 @@
         container.replaceChildren();
         if (!filteredMessages.length) {
           const empty = document.createElement('p');
-          empty.className = 'text-muted';
+          empty.className = 'message-section-empty';
           empty.textContent = messages.length
             ? 'Aucun message ne correspond à ces filtres.'
             : 'Aucun message pour le moment.';
           container.appendChild(empty);
           return;
         }
+
+        const sectionLists = new Map();
+        inboxSectionDefinitions.forEach(section => {
+          const sectionMessages = filteredMessages.filter(message => messageSectionKey(message) === section.key);
+          if (!sectionMessages.length) return;
+          const details = document.createElement('details');
+          details.className = 'inbox-disclosure';
+          details.open = openInboxSections.has(section.key);
+          details.addEventListener('toggle', () => {
+            if (details.open) openInboxSections.add(section.key);
+            else openInboxSections.delete(section.key);
+          });
+          const summary = document.createElement('summary');
+          const label = document.createElement('span');
+          const title = document.createElement('strong');
+          title.textContent = section.title;
+          const description = document.createElement('small');
+          description.className = 'inbox-category-copy';
+          description.textContent = section.description;
+          label.append(title, description);
+          const count = document.createElement('span');
+          count.className = 'disclosure-count';
+          const unreadCount = sectionMessages.filter(message => !message.read_at).length;
+          count.textContent = unreadCount ? `${sectionMessages.length} · ${unreadCount} non lu(s)` : String(sectionMessages.length);
+          summary.append(label, count);
+          const list = document.createElement('div');
+          list.className = 'inbox-list';
+          details.append(summary, list);
+          container.appendChild(details);
+          sectionLists.set(section.key, list);
+        });
 
         filteredMessages.forEach(message => {
           const article = document.createElement('article');
@@ -562,7 +757,7 @@
             button.addEventListener('click', () => markRead(message.id));
             article.appendChild(button);
           }
-          container.appendChild(article);
+          sectionLists.get(messageSectionKey(message))?.appendChild(article);
         });
       }
 
@@ -616,6 +811,7 @@
           return;
         }
         customRecipients = Array.isArray(data) ? data : [];
+        applyGroupLeaderRoles();
         const groups = [...new Set(customRecipients
           .map(recipient => String(recipient.group_name || '').trim())
           .filter(Boolean))]
@@ -767,98 +963,239 @@
         await loadMessages();
       }
 
+      async function prepareManagerInboxMessage() {
+        if (!customRecipients.length) await loadCustomRecipients();
+        $('customMessageGroup').value = '';
+        $('customSendLeaders').checked = true;
+        $('customSendAdjoints').checked = true;
+        $('customSendAllMembers').checked = false;
+        $('customMessageMember').value = '';
+        if (!$('customMessageTitle').value.trim()) {
+          $('customMessageTitle').value = `Rapport de prédication — ${reportMonthLabel(monthKey())}`;
+        }
+        if (!$('customMessageBody').value.trim()) {
+          $('customMessageBody').value = `Bonjour chers responsables et adjoints,\n\nNous vous prions de bien vouloir nous transmettre le rapport de prédication de votre groupe pour le mois de ${reportMonthLabel(monthKey())}.\n\nBonne suite de temps à vous !`;
+        }
+        $('customMessageBodyCount').textContent = `${$('customMessageBody').value.length} / 5000`;
+        $('customMessageStatus').textContent = customRecipients.length
+          ? ''
+          : 'Aucun destinataire chargé. Vérifiez les responsables enregistrés et la connexion, puis actualisez la messagerie.';
+        updateCustomRecipientPreview();
+        $('customMessagePanel').open = true;
+        $('customMessagePanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('customMessageBody').focus();
+      }
+
       function reportIdentity(row) {
         return String(row.payload?.proclamateurId || row.record_id?.replace(/^[^_]+_/, '') || '');
       }
 
+      function renderReportOverview(missingWithoutReminder, missingWithReminder, received) {
+        const overview = $('reportOverview');
+        overview.replaceChildren();
+        [
+          ['En attente', missingWithoutReminder.length + missingWithReminder.length],
+          ['Sans rappel', missingWithoutReminder.length],
+          ['Rappel déjà envoyé', missingWithReminder.length],
+          ['Rapports reçus', received.length]
+        ].forEach(([label, count]) => {
+          const card = document.createElement('div');
+          card.className = 'report-stat';
+          const value = document.createElement('strong');
+          value.textContent = String(count);
+          const caption = document.createElement('span');
+          caption.textContent = label;
+          card.append(value, caption);
+          overview.appendChild(card);
+        });
+      }
+
+      function renderReportPersonList(container, entries, showReminderMessage) {
+        container.replaceChildren();
+        if (!entries.length) {
+          const empty = document.createElement('p');
+          empty.className = 'message-section-empty mb-0';
+          empty.textContent = 'Aucun proclamateur dans cette section.';
+          container.appendChild(empty);
+          return;
+        }
+        const list = document.createElement('div');
+        list.className = 'report-person-list';
+        entries.forEach(({ person, report, reminderSent }) => {
+          const card = document.createElement('article');
+          card.className = 'report-person-card';
+          const identity = document.createElement('div');
+          identity.className = 'me-auto';
+          const name = document.createElement('h4');
+          name.textContent = formatMemberName(person.payload);
+          const meta = document.createElement('div');
+          meta.className = 'report-person-meta';
+          meta.textContent = person.payload.groupe || 'Groupe non attribué';
+          identity.append(name, meta);
+
+          const state = document.createElement('span');
+          state.className = `badge ${report ? 'text-bg-success' : reminderSent ? 'text-bg-warning' : 'text-bg-secondary'}`;
+          state.textContent = report ? 'Rapport reçu' : reminderSent ? 'Rappel envoyé' : 'Aucun rappel';
+          card.append(identity, state);
+
+          if (report) {
+            const details = document.createElement('div');
+            details.className = 'report-person-meta';
+            details.textContent = `${report.payload.heures || 0} h · ${Math.max(Number(report.payload.coursBiblique || 0), Number(report.payload.etudesBibliques || 0))} cours / études`;
+            card.appendChild(details);
+          } else if (!reminderSent) {
+            const phone = normalizePhone(person.payload.telephone);
+            if (phone) {
+              const whatsappButton = document.createElement('button');
+              whatsappButton.type = 'button';
+              whatsappButton.className = 'btn btn-sm btn-outline-success';
+              whatsappButton.textContent = 'Rappel WhatsApp';
+              whatsappButton.setAttribute('aria-label', `Préparer un rappel WhatsApp pour ${formatMemberName(person.payload)}`);
+              whatsappButton.addEventListener('click', () => {
+                resetManualWhatsappQueue();
+                manualWhatsappQueue = [{
+                  name: formatMemberName(person.payload),
+                  phone,
+                  proclamateurId: String(person.record_id),
+                  message: reportReminderMessage(person),
+                }];
+                manualWhatsappIndex = 0;
+                manualWhatsappCurrent = null;
+                $('manualWhatsappNextBtn').hidden = false;
+                openNextManualWhatsapp();
+              });
+              card.appendChild(whatsappButton);
+            } else {
+              const phoneMissing = document.createElement('span');
+              phoneMissing.className = 'report-person-meta';
+              phoneMissing.textContent = 'Téléphone manquant';
+              card.appendChild(phoneMissing);
+            }
+          }
+
+          if (showReminderMessage) {
+            const preview = document.createElement('details');
+            preview.className = 'report-message-preview';
+            const summary = document.createElement('summary');
+            summary.textContent = 'Aperçu du rappel au proclamateur';
+            const body = document.createElement('p');
+            body.textContent = reportReminderMessage(person);
+            preview.append(summary, body);
+            card.appendChild(preview);
+          }
+          list.appendChild(card);
+        });
+        container.appendChild(list);
+      }
+
+      function renderManagerReminderList() {
+        const container = $('managerReminderList');
+        const groupFilter = normalizeGroupName(selectedGroup());
+        const pendingGroups = reportGroupStatuses
+          .filter(item => Number(item.pending) > 0
+            && (!groupFilter || normalizeGroupName(item.group) === groupFilter))
+          .sort((left, right) => String(left.group).localeCompare(String(right.group), 'fr', { sensitivity: 'base' }));
+        $('managerReminderCount').textContent = String(pendingGroups.length);
+        container.replaceChildren();
+        if (!pendingGroups.length) {
+          const empty = document.createElement('p');
+          empty.className = 'message-section-empty mb-0';
+          empty.textContent = reportDataReady
+            ? 'Aucun groupe avec rapport en attente.'
+            : 'Affichez le suivi du mois pour charger les responsables et adjoints.';
+          container.appendChild(empty);
+          return;
+        }
+        const list = document.createElement('div');
+        list.className = 'manager-group-list';
+        pendingGroups.forEach(group => {
+          const card = document.createElement('article');
+          card.className = 'manager-group-card';
+          const heading = document.createElement('h4');
+          heading.textContent = group.group || 'Groupe sans nom';
+          const status = document.createElement('div');
+          status.className = 'report-person-meta mt-1';
+          status.textContent = `${group.pending} rapport(s) encore attendu(s) · ${group.triggeredAt ? 'rappel lancé par un responsable/adjoint' : 'aucun rappel lancé par le groupe'}`;
+          card.append(heading, status);
+
+          const groupRecord = reportRows.groupLeaders.find(row =>
+            normalizeGroupName(row.payload.group) === normalizeGroupName(group.group));
+          if (groupRecord) {
+            [['leader', 'Responsable'], ['adjoint', 'Adjoint']].forEach(([role, roleLabel]) => {
+              const manager = resolveGroupLeader(groupRecord, role);
+              const assignedName = String(groupRecord.payload[role === 'leader' ? 'leaderName' : 'adjointName'] || '').trim();
+              const section = document.createElement('div');
+              section.className = 'manager-reminder-person';
+              const name = document.createElement('strong');
+              name.textContent = `${roleLabel} : ${manager ? formatMemberName(manager.payload) : assignedName || 'Non attribué'}`;
+              section.appendChild(name);
+              const label = document.createElement('small');
+              label.className = 'report-person-meta';
+              label.textContent = 'Aperçu du message personnalisé';
+              const message = document.createElement('p');
+              message.textContent = manager
+                ? managerReminderMessage(manager, role, [group.group])
+                : 'Fiche du responsable introuvable; le rappel personnalisé ne peut pas être préparé.';
+              section.append(label, message);
+              card.appendChild(section);
+            });
+          } else {
+            const missing = document.createElement('p');
+            missing.className = 'report-person-meta mt-2 mb-0';
+            missing.textContent = 'Les affectations des responsables et adjoints de ce groupe sont introuvables.';
+            card.appendChild(missing);
+          }
+          list.appendChild(card);
+        });
+        container.appendChild(list);
+      }
+
       function renderReportStatus() {
-        const body = $('reportStatusBody');
+        if (!reportDataReady) {
+          $('reportOverview').replaceChildren();
+          ['reportNoReminderList', 'reportRemindedList', 'reportReceivedList'].forEach(id => {
+            $(id).replaceChildren();
+          });
+          $('managerReminderList').replaceChildren();
+          $('reportNoReminderCount').textContent = '—';
+          $('reportRemindedCount').textContent = '—';
+          $('reportReceivedCount').textContent = '—';
+          $('managerReminderCount').textContent = '—';
+          renderManagerReminderList();
+          updateManualWhatsappAudience();
+          return;
+        }
         const reportsByMember = new Map();
         reportRows.reports.forEach(report => reportsByMember.set(reportIdentity(report), report));
-        const rows = reportRows.people.filter(person => !selectedGroup() || String(person.payload.groupe || '').trim() === selectedGroup()).map(person => ({
-          person,
-          report: reportsByMember.get(String(person.record_id))
-        })).sort((a, b) => formatMemberName(a.person.payload).localeCompare(formatMemberName(b.person.payload), 'fr', { sensitivity: 'base' }));
-        const missing = rows.filter(row => !row.report).length;
-        const reminderPending = rows.filter(row => !row.report && !reminderStatuses.get(String(row.person.record_id))?.reminderSent).length;
-        body.replaceChildren();
-        if (!rows.length) {
-          const emptyRow = document.createElement('tr');
-          const emptyCell = document.createElement('td');
-          emptyCell.colSpan = 5;
-          emptyCell.className = 'text-muted text-center py-4';
-          emptyCell.textContent = 'Aucun proclamateur actif à afficher pour cette sélection.';
-          emptyRow.appendChild(emptyCell);
-          body.appendChild(emptyRow);
-        }
-        rows.forEach(({ person, report }) => {
-          const tr = document.createElement('tr');
-          const name = document.createElement('td');
-          name.textContent = formatMemberName(person.payload);
-          const group = document.createElement('td');
-          group.textContent = person.payload.groupe || '—';
-          const status = document.createElement('td');
-          status.textContent = report ? 'Reçu' : 'En attente';
-          status.className = report ? 'text-success fw-semibold' : 'text-danger fw-semibold';
-          const details = document.createElement('td');
-          details.textContent = report
-            ? `${report.payload.heures || 0} h · ${Math.max(Number(report.payload.coursBiblique || 0), Number(report.payload.etudesBibliques || 0))} cours / études`
-            : '—';
-          const action = document.createElement('td');
-          const reminderSent = reminderStatuses.get(String(person.record_id))?.reminderSent;
-          const reminderLabel = document.createElement('span');
-          reminderLabel.className = reminderSent ? 'badge text-bg-success me-2' : 'badge text-bg-warning me-2';
-          reminderLabel.textContent = reminderSent ? 'Rappel envoyé' : 'À rappeler';
-          if (!report) action.appendChild(reminderLabel);
-          if (!report && !reminderSent && normalizePhone(person.payload.telephone)) {
-            const whatsappButton = document.createElement('button');
-            whatsappButton.type = 'button';
-            whatsappButton.className = 'btn btn-sm btn-outline-success';
-            whatsappButton.textContent = 'WhatsApp';
-            whatsappButton.setAttribute('aria-label', `Préparer un rappel WhatsApp pour ${formatMemberName(person.payload)}`);
-            whatsappButton.addEventListener('click', () => {
-              resetManualWhatsappQueue();
-              manualWhatsappQueue = [{
-                name: formatMemberName(person.payload),
-                phone: normalizePhone(person.payload.telephone),
-                proclamateurId: String(person.record_id),
-                message: reportReminderMessage(person),
-              }];
-              manualWhatsappIndex = 0;
-              manualWhatsappCurrent = null;
-              $('manualWhatsappNextBtn').hidden = false;
-              openNextManualWhatsapp();
-            });
-            action.appendChild(whatsappButton);
-          } else if (!report && !reminderSent) {
-            const phoneMissing = document.createElement('span');
-            phoneMissing.className = 'text-muted small';
-            phoneMissing.textContent = 'Téléphone manquant';
-            action.appendChild(phoneMissing);
-          } else if (report) {
-            action.textContent = '—';
-            action.className = 'text-muted small';
-          }
-          tr.append(name, group, status, details, action);
-          body.appendChild(tr);
-        });
-        if (!rows.length) {
-          const tr = document.createElement('tr');
-          const td = document.createElement('td');
-          td.colSpan = 5;
-          td.className = 'text-muted';
-          td.textContent = 'Aucun proclamateur trouvé.';
-          tr.appendChild(td);
-          body.appendChild(tr);
-        }
+        const rows = reportRows.people
+          .filter(person => !selectedGroup() || normalizeGroupName(person.payload.groupe) === normalizeGroupName(selectedGroup()))
+          .map(person => ({
+            person,
+            report: reportsByMember.get(String(person.record_id)),
+            reminderSent: Boolean(reminderStatuses.get(String(person.record_id))?.reminderSent)
+          }))
+          .sort((left, right) => formatMemberName(left.person.payload).localeCompare(formatMemberName(right.person.payload), 'fr', { sensitivity: 'base' }));
+        const missingWithoutReminder = rows.filter(row => !row.report && !row.reminderSent);
+        const missingWithReminder = rows.filter(row => !row.report && row.reminderSent);
+        const received = rows.filter(row => row.report);
+        renderReportOverview(missingWithoutReminder, missingWithReminder, received);
+        $('reportNoReminderCount').textContent = String(missingWithoutReminder.length);
+        $('reportRemindedCount').textContent = String(missingWithReminder.length);
+        $('reportReceivedCount').textContent = String(received.length);
+        renderReportPersonList($('reportNoReminderList'), missingWithoutReminder, true);
+        renderReportPersonList($('reportRemindedList'), missingWithReminder, true);
+        renderReportPersonList($('reportReceivedList'), received, false);
+        renderManagerReminderList();
+
+        const missing = missingWithoutReminder.length + missingWithReminder.length;
         const groupLabel = selectedGroup() || 'tous les groupes';
-        $('reportStatusMessage').textContent = `${groupLabel} : ${rows.length - missing} rapport(s) reçu(s) sur ${rows.length} · ${missing} en attente · ${reminderPending} rappel(s) à envoyer.`;
+        $('reportStatusMessage').textContent = `${groupLabel} : ${received.length} rapport(s) reçu(s), ${missing} en attente (${missingWithoutReminder.length} sans rappel, ${missingWithReminder.length} avec rappel).`;
         $('reportStatusMessage').className = missing ? 'text-danger fw-semibold' : 'text-success fw-semibold';
         $('sendReminderBtn').disabled = missing === 0 || !rows.length || !secretaryCanSend();
         $('sendReminderBtn').textContent = !secretaryCanSend()
           ? 'Rappel du secrétariat — disponible à partir du 5'
           : missing
-            ? `Rappeler ${missing} retard(s) — ${groupLabel}`
+            ? `Rappeler ${missing} retardataire(s) — ${groupLabel}`
             : 'Tous les rapports sont reçus';
         updateManualWhatsappAudience();
       }
@@ -886,10 +1223,9 @@
         const memberName = formatMemberName(person.payload);
         const groupName = String(person.payload.groupe || '').trim();
         const groupLeader = reportRows.groupLeaders.find(row =>
-          String(row.payload.group || '').trim().toLocaleLowerCase('fr') === groupName.toLocaleLowerCase('fr'));
-        const peopleById = new Map(reportRows.people.map(row => [String(row.record_id), row]));
-        const leader = groupLeader ? peopleById.get(String(groupLeader.payload.leaderId || '')) : null;
-        const adjoint = groupLeader ? peopleById.get(String(groupLeader.payload.adjointId || '')) : null;
+          normalizeGroupName(row.payload.group) === normalizeGroupName(groupName));
+        const leader = groupLeader ? resolveGroupLeader(groupLeader, 'leader') : null;
+        const adjoint = groupLeader ? resolveGroupLeader(groupLeader, 'adjoint') : null;
         const leaderName = nameFromPayload(leader?.payload, String(groupLeader?.payload.leaderName || '').trim());
         const adjointName = nameFromPayload(adjoint?.payload, String(groupLeader?.payload.adjointName || '').trim());
         const leaderPhone = String(leader?.payload.telephone || '').trim();
@@ -918,6 +1254,53 @@
         return `${timeGreeting()}${honorific ? ` ${honorific}` : ''} ${name},`;
       }
 
+      function resolveGroupLeader(groupLeader, role) {
+        const idField = role === 'leader' ? 'leaderId' : 'adjointId';
+        const nameField = role === 'leader' ? 'leaderName' : 'adjointName';
+        const memberId = String(groupLeader.payload[idField] || '').trim();
+        const savedName = String(groupLeader.payload[nameField] || '').trim();
+        const groupName = normalizeGroupName(groupLeader.payload.group);
+        const exactMatch = reportRows.people.find(person =>
+          String(person.record_id || '').trim() === memberId
+          || String(person.payload.id || '').trim() === memberId
+          || String(person.payload.proclamateurId || '').trim() === memberId);
+        if (exactMatch) return exactMatch;
+        return reportRows.people.find(person =>
+          normalizeGroupName(person.payload.groupe) === groupName
+          && (sameMemberId(person.record_id, memberId)
+            || sameMemberId(person.payload.id, memberId)
+            || sameMemberId(person.payload.proclamateurId, memberId)
+            || (savedName
+              && normalizePersonName(formatMemberName(person.payload)) === normalizePersonName(savedName))))
+          || null;
+      }
+
+      function applyGroupLeaderRoles() {
+        if (!customRecipients.length || !reportRows.groupLeaders.length) return;
+        customRecipients = customRecipients.map(recipient => {
+          const groupName = normalizeGroupName(recipient.group_name);
+          const recipientName = normalizePersonName(recipient.name);
+          let savedName = '';
+          const matchesRole = field => reportRows.groupLeaders.some(row => {
+            if (normalizeGroupName(row.payload.group) !== groupName) return false;
+            const assignedId = row.payload[field === 'leader' ? 'leaderId' : 'adjointId'];
+            const name = String(row.payload[field === 'leader' ? 'leaderName' : 'adjointName'] || '').trim();
+            const matches = sameMemberId(assignedId, recipient.member_id)
+              || (recipientName && normalizePersonName(name) === recipientName);
+            if (matches && !savedName) savedName = name;
+            return matches;
+          });
+          const isLeader = matchesRole('leader');
+          const isAdjoint = matchesRole('adjoint');
+          return {
+            ...recipient,
+            name: String(recipient.name || '').trim() || savedName,
+            is_leader: Boolean(recipient.is_leader || isLeader),
+            is_adjoint: Boolean(recipient.is_adjoint || isAdjoint)
+          };
+        });
+      }
+
       function getMissingReportPeople() {
         const reportsByMember = new Set(reportRows.reports.map(reportIdentity));
         const groupFilter = selectedGroup().trim().toLocaleLowerCase('fr');
@@ -941,8 +1324,14 @@
         return `${reportGreeting(manager.payload)} nous vous prions de bien vouloir nous faire parvenir ${groupDescription} pour le mois de ${month}. Bonne suite de temps à vous !`;
       }
 
+      function updateReportsNav() {
+        const link = $('reportsNavLink');
+        const canSeeReports = isSecretary() || managerGroups.length > 0;
+        link.hidden = !canSeeReports;
+        link.href = isSecretary() ? '#secretaryPanel' : '#managerPanel';
+      }
+
       function buildManagerWhatsappQueue(missingPeople) {
-        const peopleById = new Map(reportRows.people.map(row => [String(row.record_id), row]));
         const groupsWithMissingReports = new Set(missingPeople
           .map(person => String(person.payload.groupe || '').trim().toLocaleLowerCase('fr'))
           .filter(Boolean));
@@ -951,7 +1340,7 @@
           const groupName = String(row.payload.group || '').trim();
           if (!groupsWithMissingReports.has(groupName.toLocaleLowerCase('fr'))) return;
           [['leaderId', 'leader'], ['adjointId', 'adjoint']].forEach(([field, role]) => {
-            const manager = peopleById.get(String(row.payload[field] || ''));
+            const manager = resolveGroupLeader(row, role);
             const phone = normalizePhone(manager?.payload.telephone);
             if (!manager || !phone) return;
             const key = `${manager.record_id}:${role}`;
@@ -1139,6 +1528,7 @@
         if (error) return showError($('managerReportStatus'), error);
         managerGroups = Array.isArray(data) ? data : [];
         $('managerPanel').hidden = managerGroups.length === 0;
+        updateReportsNav();
         const select = $('managerReportGroup');
         const previous = select.value;
         select.replaceChildren();
@@ -1158,6 +1548,10 @@
         if (!group) {
           status.textContent = 'Aucun groupe n’est associé à votre compte comme responsable ou adjoint.';
           $('managerSendReminderBtn').disabled = true;
+          $('managerNoReminderCount').textContent = '0';
+          $('managerRemindedCount').textContent = '0';
+          $('managerNoReminderList').replaceChildren();
+          $('managerRemindedList').replaceChildren();
           return;
         }
         status.className = group.pending ? 'alert alert-warning py-2' : 'alert alert-success py-2';
@@ -1169,6 +1563,57 @@
           : group.pending
             ? `Rappeler les ${group.pending} retardataire(s) de mon groupe`
             : 'Tous les rapports sont reçus';
+
+        const month = $('managerReportMonth').value;
+        if (!/^\d{4}-\d{2}$/.test(month)) {
+          status.textContent = 'Choisissez un mois valide pour afficher les proclamateurs en attente.';
+          return;
+        }
+        const { data, error } = await client.rpc('get_assembly_report_reminder_status', {
+          target_assembly_id: assemblyId,
+          target_month: month,
+          target_group: group.group
+        });
+        if (error) return showError(status, error);
+        const pendingPeople = Array.isArray(data) ? data : [];
+        const withoutReminder = pendingPeople.filter(person => !person.reminderSent);
+        const withReminder = pendingPeople.filter(person => person.reminderSent);
+        $('managerNoReminderCount').textContent = String(withoutReminder.length);
+        $('managerRemindedCount').textContent = String(withReminder.length);
+        renderManagerPendingPeople($('managerNoReminderList'), withoutReminder, false);
+        renderManagerPendingPeople($('managerRemindedList'), withReminder, true);
+      }
+
+      function renderManagerPendingPeople(container, people, reminderSent) {
+        container.replaceChildren();
+        if (!people.length) {
+          const empty = document.createElement('p');
+          empty.className = 'message-section-empty mb-0';
+          empty.textContent = reminderSent
+            ? 'Aucun proclamateur en attente avec un rappel déjà envoyé.'
+            : 'Aucun proclamateur en attente sans rappel.';
+          container.appendChild(empty);
+          return;
+        }
+        const list = document.createElement('div');
+        list.className = 'report-person-list';
+        people.forEach(person => {
+          const card = document.createElement('article');
+          card.className = 'report-person-card';
+          const identity = document.createElement('div');
+          const name = document.createElement('h4');
+          name.textContent = person.memberName || 'Nom indisponible';
+          const groupLabel = document.createElement('div');
+          groupLabel.className = 'report-person-meta';
+          groupLabel.textContent = person.group || 'Groupe non attribué';
+          identity.append(name, groupLabel);
+          const badge = document.createElement('span');
+          badge.className = `badge ${reminderSent ? 'text-bg-warning' : 'text-bg-secondary'}`;
+          badge.textContent = reminderSent ? 'Rappel envoyé' : 'Aucun rappel';
+          card.append(identity, badge);
+          list.appendChild(card);
+        });
+        container.appendChild(list);
       }
 
       async function sendManagerReminders() {
@@ -1207,16 +1652,18 @@
         if (!isSecretary()) return;
         const month = monthKey();
         reportDataReady = false;
+        reportGroupStatuses = [];
+        reminderStatuses = new Map();
+        reportRows = { people: [], reports: [], groupLeaders: [] };
         resetManualWhatsappQueue();
         updateManualWhatsappAudience();
+        renderReportStatus();
         if (!/^\d{4}-\d{2}$/.test(month)) {
           $('reportStatusMessage').textContent = 'Choisissez un mois valide.';
           return;
         }
         $('reportStatusMessage').textContent = 'Chargement du suivi…';
         $('sendReminderBtn').disabled = true;
-        reportRows = { people: [], reports: [], groupLeaders: [] };
-        renderReportStatus();
         const [peopleResult, reportsResult, leadersResult] = await Promise.all([
           client.from('app_sync_records').select('record_id,payload').eq('assembly_id', assemblyId)
             .eq('database_name', 'ProclamateursDB').eq('store_name', 'proclamateurs').is('deleted_at', null),
@@ -1242,18 +1689,15 @@
           reports: reportsResult.data || [],
           groupLeaders: leadersResult.data || []
         };
+        applyGroupLeaderRoles();
+        updateCustomRecipientPreview();
         const { data: groupStatuses, error: groupStatusError } = await client.rpc('get_my_assembly_report_groups', {
           target_assembly_id: assemblyId,
           target_month: month
         });
         if (groupStatusError) return showError($('reportStatusMessage'), groupStatusError);
         const statusRows = Array.isArray(groupStatuses) ? groupStatuses : [];
-        const groupsWithoutReminder = statusRows
-          .filter(item => item.pending > 0 && !item.triggeredAt)
-          .map(item => item.group);
-        $('managerReminderStatus').textContent = statusRows.length
-          ? `Suivi responsables/adjoints : ${statusRows.filter(item => item.pending === 0).length} groupe(s) terminé(s), ${statusRows.filter(item => item.pending > 0 && item.triggeredAt).length} groupe(s) avec rappel déclenché, ${groupsWithoutReminder.length} groupe(s) sans rappel déclenché${groupsWithoutReminder.length ? ` (${groupsWithoutReminder.join(', ')})` : ''}.`
-          : '';
+        reportGroupStatuses = statusRows;
         reportDataReady = true;
         const previousGroup = selectedGroup();
         const groups = [...new Set((isSecretary()
@@ -1377,6 +1821,8 @@
         $('reportMonth').value = defaultReportMonth();
         $('managerReportMonth').value = defaultReportMonth();
         $('secretaryPanel').hidden = !isSecretary();
+        $('prepareManagerMessageBtn').hidden = !isSecretary();
+        updateReportsNav();
         $('refreshInboxBtn').addEventListener('click', refreshPage);
         $('loadReportStatusBtn').addEventListener('click', loadReportStatus);
         $('reportMonth').addEventListener('change', loadReportStatus);
@@ -1421,9 +1867,15 @@
           $('messageSearch').focus();
         });
         $('sendCustomMessageBtn').addEventListener('click', sendCustomMessage);
+        $('prepareManagerMessageBtn').addEventListener('click', prepareManagerInboxMessage);
+        document.querySelector('a[href="#customMessagePanel"]').addEventListener('click', () => {
+          $('customMessagePanel').open = true;
+        });
         window.addEventListener('app-access-ready', event => {
           access = event.detail || access;
           $('secretaryPanel').hidden = !isSecretary();
+          $('prepareManagerMessageBtn').hidden = !isSecretary();
+          updateReportsNav();
           loadCustomRecipients();
           loadWhatsappConsent();
           if (isSecretary()) loadReportStatus();
