@@ -14,6 +14,24 @@
       background: #f1f4f6;
       color: #1f2937;
     }
+    .page-shell { max-width: 1240px; }
+    .page-heading {
+      padding: 1.35rem 1.5rem;
+      border: 1px solid #dfe7ec;
+      border-radius: 18px;
+      background: linear-gradient(120deg, #fff 0%, #f5f9fb 100%);
+      box-shadow: 0 12px 30px rgba(15, 42, 56, 0.06);
+    }
+    .page-kicker {
+      margin: 0 0 .25rem;
+      color: #527386;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .page-title { margin: 0; color: #18384a; font-size: clamp(1.25rem, 3vw, 1.8rem); font-weight: 800; }
+    .page-subtitle { margin: .25rem 0 0; color: #687984; font-size: .86rem; }
     .card {
       border-radius: 16px;
       border: 1px solid #e5ebf3;
@@ -46,6 +64,239 @@
       font-weight: 700;
     }
     .badge-up, .badge-down, .badge-equal { background: #eef2f5; color: #214b63; }
+    .assistance-report {
+      border: 1px solid #dce7ec;
+      border-left: 5px solid #214b63;
+      background: linear-gradient(115deg, #fff 0%, #f7fafb 100%);
+      padding: clamp(1.1rem, 3vw, 2rem);
+    }
+    .assistance-report-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(290px, .75fr);
+      align-items: center;
+      gap: clamp(1.25rem, 4vw, 3rem);
+    }
+    .assistance-report-kicker {
+      margin: 0 0 .45rem;
+      color: #607d8b;
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .assistance-report-title { margin: 0 0 .5rem; color: #18384a; font-size: 1.4rem; font-weight: 800; }
+    .assistance-assembly { margin: 0; color: #526a78; font-size: .88rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+    .assistance-report-controls {
+      display: grid;
+      grid-template-columns: minmax(95px, .75fr) minmax(0, 1.25fr);
+      align-items: end;
+      gap: 10px;
+      padding-left: clamp(1rem, 3vw, 2rem);
+      border-left: 1px solid #dce7ec;
+    }
+    .assistance-report-controls .form-label { margin-bottom: .35rem; }
+    .assistance-report-hint { grid-column: 1 / -1; margin: 0; color: #71818b; font-size: .74rem; }
+    .section-disclosure { overflow: hidden; border-radius: 16px; }
+    .section-disclosure > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 17px 20px;
+      color: #243f50;
+      cursor: pointer;
+      list-style: none;
+    }
+    .section-disclosure > summary::-webkit-details-marker { display: none; }
+    .section-disclosure > summary::after {
+      content: "+";
+      flex: 0 0 auto;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #eef3f6;
+      color: #214b63;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .section-disclosure[open] > summary::after { content: "−"; }
+    .disclosure-title { display: block; font-size: .96rem; font-weight: 800; }
+    .disclosure-hint { display: block; margin-top: 2px; color: #71818b; font-size: .76rem; font-weight: 500; }
+    .disclosure-content { padding: 0 20px 20px; }
+    .section-disclosure[open] > .disclosure-content { border-top: 1px solid #e8eef1; padding-top: 18px; }
+    #assistChart { max-height: 300px; }
+    .disclosure-content .nav-tabs { flex-wrap: wrap; gap: 7px; border-bottom: 0; }
+    .disclosure-content .nav-tabs .nav-link {
+      padding: .55rem .95rem;
+      border: 1px solid #e0e8ed;
+      border-radius: 999px;
+      background: #f5f8fa;
+      color: #536b79;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+    .disclosure-content .nav-tabs .nav-link.active {
+      border-color: #214b63;
+      background: #214b63 !important;
+      color: #fff !important;
+    }
+    .attendance-preview-document { display: grid; justify-items: center; gap: 1.25rem; }
+    .attendance-preview-page {
+      width: min(100%, 210mm);
+      aspect-ratio: 210 / 297;
+      margin: 0 auto;
+      padding: 4%;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 8px 26px rgba(20, 42, 55, .14);
+    }
+    .attendance-preview-grid { width: 100%; height: 100%; table-layout: fixed; border-collapse: collapse; }
+    .attendance-preview-grid td {
+      width: 50%;
+      height: 50%;
+      padding: 3%;
+      vertical-align: top;
+      border: 1px dashed #d6dfe4;
+    }
+    .attendance-report-copy { width: 100%; height: 100%; min-width: 0; overflow: hidden; padding: 3%; }
+    .attendance-report-title {
+      margin: 0 0 3mm;
+      color: #1b1b1b;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(10px, 1.15vw, 15px);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .attendance-report-note {
+      margin: 0 0 5mm;
+      color: #222;
+      text-align: center;
+      font-size: clamp(6px, .62vw, 8px);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .attendance-report-meta {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 3mm;
+      margin-bottom: 3mm;
+      color: #222;
+      font-size: clamp(6px, .62vw, 8px);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .attendance-report-assembly { overflow-wrap: anywhere; }
+    .attendance-report-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      color: #111;
+      font-size: clamp(5px, .58vw, 7px);
+      line-height: 1.2;
+    }
+    .attendance-report-table th,
+    .attendance-report-table td {
+      border: .25mm solid #333;
+      padding: 1.2mm .4mm;
+      text-align: center;
+      vertical-align: middle;
+      overflow-wrap: anywhere;
+    }
+    .attendance-report-table thead th { height: 9mm; font-weight: 700; }
+    .attendance-report-table th:first-child { width: 13%; }
+    .attendance-report-table tbody th,
+    .attendance-report-table tbody td { height: 14mm; }
+    .attendance-report-table tbody th { font-size: inherit; font-weight: 700; }
+    #attendancePrintRoot { display: none; }
+    .attendance-preview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1055;
+      display: none;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 1rem;
+      background: rgba(15, 35, 48, .62);
+      opacity: 0;
+      transition: opacity .15s linear;
+    }
+    .attendance-preview-modal.show { display: block; opacity: 1; }
+    body.modal-open { overflow: hidden; }
+    .attendance-preview-dialog { width: min(96vw, 1280px); max-width: none; height: calc(100vh - 2rem); margin: 0 auto; }
+    .attendance-preview-content {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border: 0;
+      border-radius: 18px;
+      background: #f5f8fa;
+      box-shadow: 0 24px 80px rgba(8, 24, 34, .3);
+    }
+    .attendance-preview-header,
+    .attendance-preview-footer { flex: 0 0 auto; padding: 1rem 1.35rem; background: #fff; }
+    .attendance-preview-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #e4ebef; }
+    .attendance-preview-header > div { flex: 1; text-align: center; }
+    .attendance-preview-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; }
+    .attendance-preview-footer { display: flex; justify-content: flex-end; gap: .6rem; border-top: 1px solid #e4ebef; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1050; background: #0f2735; }
+    .modal-backdrop.fade { opacity: 0; transition: opacity .15s linear; }
+    .modal-backdrop.show { opacity: .55; }
+    @media (max-width: 767px) {
+      .page-heading { padding: 1rem; }
+      .section-disclosure > summary { padding: 14px 16px; }
+      .disclosure-content { padding: 0 16px 16px; }
+      .assistance-report-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+      .assistance-report-controls { grid-template-columns: minmax(0, 1fr); padding: 1rem 0 0; border-top: 1px solid #dce7ec; border-left: 0; }
+      .assistance-report-hint { grid-column: auto; }
+      .attendance-preview-modal { padding: 0; }
+      .attendance-preview-dialog { width: 100vw; height: 100vh; }
+      .attendance-preview-content { border-radius: 0; }
+      .attendance-preview-header,
+      .attendance-preview-footer { padding: .8rem 1rem; }
+      .attendance-preview-body { padding: .8rem; }
+      .attendance-preview-page { padding: 2%; }
+      .attendance-report-copy { padding: 3%; }
+      .attendance-report-title { font-size: clamp(8px, 2vw, 12px); }
+      .attendance-report-note,
+      .attendance-report-meta { font-size: clamp(5px, 1.2vw, 7px); }
+      .attendance-report-table { font-size: clamp(4px, 1.1vw, 6px); }
+    }
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      html, body { width: 210mm; height: 297mm; margin: 0 !important; background: #fff !important; }
+      body > *:not(#attendancePrintRoot) { display: none !important; }
+      #attendancePrintRoot {
+        position: absolute;
+        inset: 0;
+        display: block !important;
+        width: 210mm;
+        height: 297mm;
+      }
+      .attendance-preview-modal, .modal-backdrop { display: none !important; }
+      .attendance-preview-page {
+        width: 210mm;
+        height: 297mm;
+        max-width: none;
+        aspect-ratio: auto;
+        margin: 0;
+        padding: 8mm;
+        box-shadow: none;
+      }
+      .attendance-preview-document { display: block; }
+      .attendance-preview-page { break-after: page; page-break-after: always; }
+      .attendance-preview-page:last-child { break-after: auto; page-break-after: auto; }
+      .attendance-preview-grid { width: 100%; height: 100%; }
+      .attendance-preview-grid td { border-color: transparent; padding: 3mm; }
+      .attendance-report-copy { padding: 3mm; }
+      .attendance-report-title { font-size: 10pt; }
+      .attendance-report-note, .attendance-report-meta { font-size: 6.5pt; }
+      .attendance-report-table { font-size: 6pt; }
+    }
   </style>
   <link rel="stylesheet" href="app-theme.css">
   <script src="vendor/supabase.js"></script>
@@ -55,21 +306,26 @@
   <script src="auth-guard.js"></script>
 </head>
 <body>
-  <div class="container py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-      <h2 class="mb-0">Assistance aux Réunions</h2>
-      <a href="index.html" class="btn btn-outline-secondary">Retour à l’accueil</a>
-    </div>
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div class="container page-shell py-4">
+    <header class="page-heading d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
       <div>
-        <div class="text-uppercase small fw-bold text-primary">Participation</div>
-        <h3 class="h5 mb-0">Statistiques des réunions</h3>
+        <p class="page-kicker">Participation · Assemblée locale</p>
+        <h1 class="page-title">Assistance aux réunions</h1>
+        <p class="page-subtitle">Saisie, suivi et relevé mensuel des présences</p>
       </div>
-      <span class="small text-muted">Moyennes calculées selon la période sélectionnée</span>
-    </div>
+      <a href="index.html" class="btn btn-outline-secondary">Retour à l’accueil</a>
+    </header>
 
-    <div class="card p-3 mb-4">
-      <div class="row g-3 align-items-end">
+    <details class="section-disclosure card mb-3">
+      <summary>
+        <span>
+          <span class="disclosure-title">Statistiques et tendances</span>
+          <span class="disclosure-hint">Moyennes, évolution et graphique par période</span>
+        </span>
+      </summary>
+      <div class="disclosure-content">
+        <div class="card p-3 mb-3">
+          <div class="row g-3 align-items-end">
         <div class="col-md-3">
           <label class="form-label">Période</label>
           <select id="periodType" class="form-select" onchange="togglePeriodInputs()">
@@ -95,41 +351,70 @@
         <div class="col-md-3">
           <button class="btn btn-primary w-100" onclick="refreshAllSummary()">Mettre à jour</button>
         </div>
-      </div>
-    </div>
+          </div>
+        </div>
 
-    <div class="row g-3 mb-4">
-      <div class="col-md-3">
-        <div class="summary-card">
-          <div class="summary-label">Moyenne semaine</div>
-          <div class="summary-value" id="avgWeek">0</div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-3 col-6">
+            <div class="summary-card">
+              <div class="summary-label">Moyenne semaine</div>
+              <div class="summary-value" id="avgWeek">0</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="summary-card">
+              <div class="summary-label">Moyenne week-end</div>
+              <div class="summary-value" id="avgWeekend">0</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="summary-card">
+              <div class="summary-label">Moyenne mémorial</div>
+              <div class="summary-value" id="avgMemorial">0</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="summary-card">
+              <div class="summary-label">Évolution</div>
+              <div class="summary-value" id="trendMessage">--</div>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="col-md-3">
-        <div class="summary-card">
-          <div class="summary-label">Moyenne week-end</div>
-          <div class="summary-value" id="avgWeekend">0</div>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="summary-card">
-          <div class="summary-label">Moyenne mémorial</div>
-          <div class="summary-value" id="avgMemorial">0</div>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="summary-card">
-          <div class="summary-label">Évolution</div>
-          <div class="summary-value" id="trendMessage">--</div>
-        </div>
-      </div>
-    </div>
 
-    <div class="card p-3 mb-4">
-      <canvas id="assistChart"></canvas>
-    </div>
+        <div class="card p-3">
+          <canvas id="assistChart"></canvas>
+        </div>
+      </div>
+    </details>
+
     <div id="attendanceStatus" class="alert alert-light border py-2 px-3 mb-3 d-none" role="status" aria-live="polite"></div>
 
+    <section class="card assistance-report mb-4" aria-labelledby="attendanceReportTitle">
+      <div class="assistance-report-layout">
+        <div>
+          <p class="assistance-report-kicker">Relevé annuel</p>
+          <h2 id="attendanceReportTitle" class="assistance-report-title">Assistance aux réunions</h2>
+          <p class="assistance-assembly" id="attendanceAssemblyName"></p>
+        </div>
+        <div class="assistance-report-controls">
+          <div>
+            <label class="form-label" for="reportYear">Année</label>
+            <select id="reportYear" class="form-select"></select>
+          </div>
+          <button id="previewAttendanceButton" class="btn btn-primary" type="button" onclick="openAttendancePreview()" disabled>Prévisualiser les 12 mois</button>
+          <p class="assistance-report-hint">3 pages A4 · 4 relevés par page</p>
+        </div>
+      </div>
+    </section>
+
+    <details class="section-disclosure card mb-4">
+      <summary>
+        <span>
+          <span class="disclosure-title">Saisir et gérer les assistances</span>
+          <span class="disclosure-hint">Ouvrir pour enregistrer les réunions ou consulter l’historique</span>
+        </span>
+      </summary>
+      <div class="disclosure-content">
     <ul class="nav nav-tabs mb-3" id="attendanceTabs" role="tablist">
       <li class="nav-item" role="presentation">
         <button class="nav-link active" id="week-tab" data-access-feature="assistance:week" data-bs-toggle="tab" data-bs-target="#week" type="button" role="tab">Réunions de la semaine</button>
@@ -149,11 +434,11 @@
           <div class="row g-3 mb-3">
             <div class="col-md-4">
               <label class="form-label">Mois</label>
-              <input id="weekMonth" type="month" class="form-control" onchange="renderWeekRows()" />
+              <input id="weekMonth" type="month" class="form-control" onchange="syncAttendanceMonth('week')" />
             </div>
             <div class="col-md-4">
               <label class="form-label">Nombre de semaines</label>
-              <input id="weekCount" type="number" class="form-control" min="1" max="8" value="4" onchange="renderWeekRows()" />
+              <input id="weekCount" type="number" class="form-control" min="1" max="8" value="5" onchange="renderWeekRows()" />
             </div>
           </div>
           <div id="weekRows"></div>
@@ -175,11 +460,11 @@
           <div class="row g-3 mb-3">
             <div class="col-md-4">
               <label class="form-label">Mois</label>
-              <input id="weekendMonth" type="month" class="form-control" onchange="renderWeekendRows()" />
+              <input id="weekendMonth" type="month" class="form-control" onchange="syncAttendanceMonth('weekend')" />
             </div>
             <div class="col-md-4">
               <label class="form-label">Nombre de réunions</label>
-              <input id="weekendCount" type="number" class="form-control" min="1" max="8" value="4" onchange="renderWeekendRows()" />
+              <input id="weekendCount" type="number" class="form-control" min="1" max="8" value="5" onchange="renderWeekendRows()" />
             </div>
           </div>
           <div id="weekendRows"></div>
@@ -194,6 +479,8 @@
           </div>
         </div>
       </div>
+
+
 
       <div class="tab-pane fade" id="memorial" role="tabpanel">
         <div class="card p-3">
@@ -228,7 +515,29 @@
         </div>
       </div>
     </div>
+      </div>
+    </details>
   </div>
+
+  <div class="modal fade attendance-preview-modal" id="attendancePreviewModal" tabindex="-1" aria-labelledby="attendancePreviewTitle" aria-hidden="true">
+    <div class="modal-dialog attendance-preview-dialog">
+      <div class="modal-content attendance-preview-content">
+        <div class="modal-header attendance-preview-header">
+          <div>
+            <h2 class="modal-title fs-5" id="attendancePreviewTitle">Aperçu des relevés annuels</h2>
+            <p class="small text-muted mb-0">Les douze mois sont répartis sur trois pages, quatre relevés par page.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Fermer</button>
+        </div>
+        <div class="modal-body attendance-preview-body" id="attendancePreviewContent"></div>
+        <div class="modal-footer attendance-preview-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Fermer</button>
+          <button type="button" class="btn btn-primary" onclick="printAttendanceReport()">Imprimer / enregistrer en PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="attendancePrintRoot" aria-hidden="true"></div>
 
   <script src="vendor/bootstrap.bundle.js"></script>
   <script>
@@ -236,6 +545,7 @@
     const currentYear = currentDate.getFullYear();
     const currentMonthKey = `${currentYear}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
     const months = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+    const assemblyName = 'ASSEMBLÉE LOCALE DE KIN MATETE DE BONHOMME 2 FRANÇAIS';
     let db;
     let attendanceRecords = [];
     let assistChart = null;
@@ -265,12 +575,33 @@
       document.getElementById('weekendMonth').value = currentMonthKey;
       document.getElementById('memorialMonth').value = currentMonthKey;
       document.getElementById('endMonthPicker').value = currentMonthKey;
+      document.getElementById('attendanceAssemblyName').textContent = assemblyName;
       populateServiceYearSelect();
+      populateReportYearSelect();
       togglePeriodInputs();
       renderWeekRows();
       renderWeekendRows();
       loadAttendance();
       createChart();
+      document.querySelector('.section-disclosure').addEventListener('toggle', event => {
+        if (event.target.open && assistChart) assistChart.resize();
+      });
+    }
+
+    function syncAttendanceMonth(source) {
+      const month = document.getElementById(source === 'week' ? 'weekMonth' : 'weekendMonth').value || currentMonthKey;
+      document.getElementById('weekMonth').value = month;
+      document.getElementById('weekendMonth').value = month;
+      renderWeekRows();
+      renderWeekendRows();
+    }
+
+    function populateReportYearSelect() {
+      const select = document.getElementById('reportYear');
+      const firstYear = Math.max(2000, currentYear - 15);
+      select.innerHTML = Array.from({ length: currentYear + 2 - firstYear }, (_, index) => firstYear + index)
+        .map(year => `<option value="${year}">${year}</option>`).join('');
+      select.value = String(currentYear);
     }
 
     function populateServiceYearSelect() {
@@ -289,11 +620,6 @@
       document.getElementById('serviceYearWrapper').classList.toggle('d-none', type !== 'serviceYear');
       document.getElementById('endMonthWrapper').classList.toggle('d-none', type !== 'last3' && type !== 'last6');
       refreshAllSummary();
-    }
-
-    function formatMonthKey(monthKey) {
-      const [year, month] = monthKey.split('-').map(Number);
-      return `${months[month - 1]} ${year}`;
     }
 
     function getMonthRange(monthKey) {
@@ -458,11 +784,27 @@
       return `${year}-${month}-${day}`;
     }
 
+    function getEnteredAttendanceByDate(type) {
+      const rows = document.querySelectorAll(type === 'week' ? '#weekRows .row' : '#weekendRows .row');
+      return new Map(Array.from(rows).map((row, index) => {
+        const date = document.getElementById(`${type === 'week' ? 'week' : 'weekend'}Date${index}`)?.value;
+        const attendees = document.getElementById(`${type === 'week' ? 'week' : 'weekend'}Att${index}`)?.value;
+        return [date, attendees];
+      }).filter(([date, attendees]) => date && attendees !== ''));
+    }
+
+    function getAttendanceValue(type, date, enteredValues) {
+      if (enteredValues.has(date)) return enteredValues.get(date);
+      const record = attendanceRecords.find(item => item.type === type && item.dateKey === date);
+      return record ? String(record.attendees) : '';
+    }
+
     function renderWeekRows() {
       const monthKey = document.getElementById('weekMonth').value || currentMonthKey;
-      const count = Number(document.getElementById('weekCount').value || 4);
+      const count = Math.min(8, Math.max(1, Number(document.getElementById('weekCount').value) || 5));
       const dates = getDatesForMonth(monthKey, 5, count);
       const container = document.getElementById('weekRows');
+      const enteredValues = getEnteredAttendanceByDate('week');
       container.innerHTML = dates.map((date, index) => `
         <div class="row g-2 mb-2">
           <div class="col-md-6">
@@ -471,7 +813,7 @@
           </div>
           <div class="col-md-6">
             <label class="form-label">Nombre d’assistants</label>
-            <input type="number" class="form-control" id="weekAtt${index}" min="0" value="0" />
+            <input type="number" class="form-control" id="weekAtt${index}" min="0" value="${escapeAttendanceHtml(getAttendanceValue('week', date, enteredValues))}" />
           </div>
         </div>
       `).join('');
@@ -479,9 +821,10 @@
 
     function renderWeekendRows() {
       const monthKey = document.getElementById('weekendMonth').value || currentMonthKey;
-      const count = Number(document.getElementById('weekendCount').value || 4);
+      const count = Math.min(8, Math.max(1, Number(document.getElementById('weekendCount').value) || 5));
       const dates = getDatesForMonth(monthKey, 0, count);
       const container = document.getElementById('weekendRows');
+      const enteredValues = getEnteredAttendanceByDate('weekend');
       container.innerHTML = dates.map((date, index) => `
         <div class="row g-2 mb-2">
           <div class="col-md-6">
@@ -490,7 +833,7 @@
           </div>
           <div class="col-md-6">
             <label class="form-label">Nombre d’assistants</label>
-            <input type="number" class="form-control" id="weekendAtt${index}" min="0" value="0" />
+            <input type="number" class="form-control" id="weekendAtt${index}" min="0" value="${escapeAttendanceHtml(getAttendanceValue('weekend', date, enteredValues))}" />
           </div>
         </div>
       `).join('');
@@ -499,20 +842,20 @@
     function saveWeekAttendance() {
       const rows = Array.from(document.querySelectorAll('#weekRows .row')).map((row, index) => ({
         date: document.getElementById(`weekDate${index}`)?.value,
-        attendees: document.getElementById(`weekAtt${index}`)?.value || 0
-      })).filter(item => item.date);
+        attendees: document.getElementById(`weekAtt${index}`)?.value
+      })).filter(item => item.date && item.attendees !== '');
       if (!rows.length) {
-        setAttendanceStatus('Sélectionnez au moins une date.', true);
+        setAttendanceStatus('Saisissez au moins un nombre d’assistants.', true);
+        return;
+      }
+      if (rows.some(row => !Number.isFinite(Number(row.attendees)) || Number(row.attendees) < 0)) {
+        setAttendanceStatus('Le nombre d’assistants doit être positif ou nul.', true);
         return;
       }
       const store = getObjectStore('attendance', 'readwrite');
       rows.forEach(row => {
         const id = `week_${row.date}`;
         const attendees = Number(row.attendees);
-        if (!Number.isFinite(attendees) || attendees < 0) {
-          setAttendanceStatus('Le nombre d’assistants doit être positif ou nul.', true);
-          return;
-        }
         const request = store.put({ id, type: 'week', dateKey: row.date, dateLabel: formatDisplayDate(row.date), attendees });
         request.onsuccess = () => loadAttendance();
       });
@@ -523,20 +866,20 @@
     function saveWeekendAttendance() {
       const rows = Array.from(document.querySelectorAll('#weekendRows .row')).map((row, index) => ({
         date: document.getElementById(`weekendDate${index}`)?.value,
-        attendees: document.getElementById(`weekendAtt${index}`)?.value || 0
-      })).filter(item => item.date);
+        attendees: document.getElementById(`weekendAtt${index}`)?.value
+      })).filter(item => item.date && item.attendees !== '');
       if (!rows.length) {
-        setAttendanceStatus('Sélectionnez au moins une date.', true);
+        setAttendanceStatus('Saisissez au moins un nombre d’assistants.', true);
+        return;
+      }
+      if (rows.some(row => !Number.isFinite(Number(row.attendees)) || Number(row.attendees) < 0)) {
+        setAttendanceStatus('Le nombre d’assistants doit être positif ou nul.', true);
         return;
       }
       const store = getObjectStore('attendance', 'readwrite');
       rows.forEach(row => {
         const id = `weekend_${row.date}`;
         const attendees = Number(row.attendees);
-        if (!Number.isFinite(attendees) || attendees < 0) {
-          setAttendanceStatus('Le nombre d’assistants doit être positif ou nul.', true);
-          return;
-        }
         const request = store.put({ id, type: 'weekend', dateKey: row.date, dateLabel: formatDisplayDate(row.date), attendees });
         request.onsuccess = () => loadAttendance();
       });
@@ -574,6 +917,106 @@
       return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
     }
 
+    function getMonthlyReportRows(monthKey) {
+      return ['week', 'weekend'].map(type => {
+        const records = attendanceRecords
+          .filter(record => record.type === type && typeof record.dateKey === 'string' && record.dateKey.startsWith(`${monthKey}-`))
+          .sort((a, b) => a.dateKey.localeCompare(b.dateKey))
+          .slice(0, 5);
+        const values = Array(5).fill('');
+        records.forEach((record, index) => {
+          values[index] = Number(record.attendees);
+        });
+        const total = records.reduce((sum, record) => sum + Number(record.attendees || 0), 0);
+        const average = records.length ? (total / records.length).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : '';
+        return {
+          label: type === 'week' ? 'Réunion<br>de semaine' : 'Réunion<br>de week-end',
+          values,
+          total: records.length ? total : '',
+          average
+        };
+      });
+    }
+
+    function buildAttendanceReportCopy(monthLabel, rows) {
+      const headers = ['1re semaine', '2e semaine', '3e semaine', '4e semaine', '5e semaine', 'Total', 'Moyenne'];
+      return `
+        <article class="attendance-report-copy">
+          <h3 class="attendance-report-title">RELEVÉ DE L’ASSISTANCE AUX RÉUNIONS</h3>
+          <p class="attendance-report-note">(L’assistance doit être comptée vers la moitié de chaque réunion. Pensez à compter les proclamateurs confinés ou isolés qui suivent la réunion grâce à une retransmission en direct.)</p>
+          <div class="attendance-report-meta">
+            <span class="attendance-report-assembly">Nom de l’assemblée : <strong>${escapeAttendanceHtml(assemblyName)}</strong></span>
+            <span>Mois : <strong>${escapeAttendanceHtml(monthLabel)}</strong></span>
+          </div>
+          <table class="attendance-report-table">
+            <thead>
+              <tr><th></th>${headers.map(header => `<th>${header}</th>`).join('')}</tr>
+            </thead>
+            <tbody>
+              ${rows.map(row => `
+              <tr>
+                <th>${row.label}</th>
+                ${row.values.map(value => `<td>${value === '' ? '&nbsp;' : escapeAttendanceHtml(value)}</td>`).join('')}
+                <td>${row.total === '' ? '&nbsp;' : escapeAttendanceHtml(row.total)}</td>
+                <td>${row.average === '' ? '&nbsp;' : escapeAttendanceHtml(row.average)}</td>
+              </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </article>
+      `;
+    }
+
+    function buildAttendanceReportPages(year) {
+      const monthCopies = Array.from({ length: 12 }, (_, index) => {
+        const monthKey = `${year}-${String(index + 1).padStart(2, '0')}`;
+        return buildAttendanceReportCopy(`${months[index]} ${year}`, getMonthlyReportRows(monthKey));
+      });
+      const pages = [];
+      for (let firstMonth = 0; firstMonth < monthCopies.length; firstMonth += 4) {
+        const rows = [0, 1].map(rowIndex => {
+          const firstCopy = firstMonth + rowIndex * 2;
+          return `<tr>${monthCopies.slice(firstCopy, firstCopy + 2).map(copy => `<td>${copy}</td>`).join('')}</tr>`;
+        }).join('');
+        pages.push(`
+          <section class="attendance-preview-page">
+            <table class="attendance-preview-grid" aria-label="Relevés de ${months[firstMonth]} à ${months[firstMonth + 3]} ${year}">
+              <tbody>${rows}</tbody>
+            </table>
+          </section>
+        `);
+      }
+      return `<div class="attendance-preview-document">${pages.join('')}</div>`;
+    }
+
+    function openAttendancePreview() {
+      const year = Number(document.getElementById('reportYear').value);
+      if (!Number.isInteger(year)) {
+        setAttendanceStatus('Sélectionnez une année valide pour le relevé.', true);
+        return;
+      }
+      const pages = buildAttendanceReportPages(year);
+      document.getElementById('attendancePreviewContent').innerHTML = pages;
+      document.getElementById('attendancePrintRoot').innerHTML = pages;
+      document.getElementById('attendancePreviewTitle').textContent = `Aperçu des relevés ${year}`;
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('attendancePreviewModal')).show();
+    }
+
+    function printAttendanceReport() {
+      const preview = document.getElementById('attendancePreviewContent').innerHTML;
+      if (!preview) {
+        setAttendanceStatus('Prévisualisez le relevé avant de l’imprimer.', true);
+        return;
+      }
+      document.getElementById('attendancePrintRoot').innerHTML = preview;
+      const previousTitle = document.title;
+      document.title = `Releve_assistance_${document.getElementById('reportYear').value}`;
+      window.addEventListener('afterprint', () => {
+        document.title = previousTitle;
+      }, { once: true });
+      window.print();
+    }
+
     function escapeAttendanceHtml(value) {
       return String(value ?? '').replace(/[&<>'"]/g, character => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;'
@@ -592,7 +1035,14 @@
       const request = store.getAll();
       request.onsuccess = () => {
         attendanceRecords = request.result || [];
+        document.getElementById('previewAttendanceButton').disabled = false;
+        renderWeekRows();
+        renderWeekendRows();
         refreshAllSummary();
+      };
+      request.onerror = () => {
+        console.error('Impossible de charger les assistances enregistrées.');
+        setAttendanceStatus('Impossible de charger les assistances. Rechargez la page avant de prévisualiser le relevé.', true);
       };
     }
 
@@ -608,6 +1058,9 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       openDatabase();
+    });
+    window.addEventListener('afterprint', () => {
+      document.getElementById('attendancePrintRoot').innerHTML = '';
     });
   </script>
 </body>
