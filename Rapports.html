@@ -191,6 +191,133 @@
       padding: .75rem 1.25rem;
       background: #fff;
     }
+    #delegatedActionPanel .delegated-action-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+    }
+    #delegatedActionSelect {
+      width: min(280px, 100%);
+    }
+    .report-page-disclosure > summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #214b63;
+    }
+    .report-page-disclosure[open] > summary {
+      margin-bottom: .75rem;
+    }
+    .tab-content > .tab-pane {
+      display: none;
+    }
+    .tab-content > .tab-pane.active {
+      display: block;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1055;
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      outline: 0;
+    }
+    .modal.show {
+      display: block;
+    }
+    .modal-dialog {
+      position: relative;
+      width: auto;
+      margin: 1.75rem auto;
+      pointer-events: none;
+    }
+    .modal-dialog-centered {
+      display: flex;
+      align-items: center;
+      min-height: calc(100% - 3.5rem);
+    }
+    .modal-dialog-scrollable {
+      height: calc(100% - 3.5rem);
+    }
+    .modal-dialog-scrollable .modal-content {
+      max-height: 100%;
+      overflow: hidden;
+    }
+    .modal-content {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      pointer-events: auto;
+      background: #fff;
+      background-clip: padding-box;
+    }
+    .modal-header {
+      display: flex;
+      flex-shrink: 0;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .modal-body {
+      position: relative;
+      flex: 1 1 auto;
+      overflow-y: auto;
+    }
+    .modal-footer {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: .5rem;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      background: #000;
+    }
+    .modal-backdrop.fade {
+      opacity: 0;
+    }
+    .modal-backdrop.show {
+      opacity: .5;
+    }
+    .btn-close {
+      padding: .5rem;
+      border: 0;
+      background: transparent;
+      opacity: .8;
+      cursor: pointer;
+    }
+    .btn-close::before {
+      content: "×";
+      color: #fff;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    #detailListContainer {
+      max-height: 360px;
+      overflow: auto;
+    }
+    #detailListContainer thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #e9eef2;
+    }
+    @media (max-width: 575.98px) {
+      .modal-dialog {
+        margin: .5rem;
+      }
+      .modal-dialog-centered {
+        min-height: calc(100% - 1rem);
+      }
+      .modal-dialog-scrollable {
+        height: calc(100% - 1rem);
+      }
+    }
   </style>
   <link rel="stylesheet" href="app-theme.css">
   <script src="vendor/supabase.js"></script>
@@ -207,16 +334,10 @@
     <div class="col-md-3 sidebar">
       <h4 class="text-center mb-4">Rapports</h4>
       <div class="nav flex-column nav-pills" id="rapportMenu" role="tablist">
-        <a class="nav-link active" data-access-feature="rapports:details" data-bs-toggle="pill" href="#details">Saisir Rapport de Prédication</a>
-        <a class="nav-link" data-access-feature="rapports:analyseAssemblee" data-bs-toggle="pill" href="#analyseAssemblee">Rapports de prédication saisis</a>
-        <hr>
-        <a class="nav-link" data-access-feature="rapports:assemblee" data-bs-toggle="pill" href="#assemblee">Moyennes - Assemblée</a>
-        <a class="nav-link" data-access-feature="rapports:groupe" data-bs-toggle="pill" href="#groupe">Moyennes - Groupe</a>
-        <a class="nav-link" data-access-feature="rapports:proclamateurs" data-bs-toggle="pill" href="#proclamateurs">Moyennes - Proclamateurs</a>
-        <hr>
-        <a class="nav-link" data-access-feature="rapports:pp" data-bs-toggle="pill" href="#pp">Pionniers Permanents</a>
-        <a class="nav-link" data-access-feature="rapports:pa" data-bs-toggle="pill" href="#pa">Pionniers Auxiliaires</a>
-        <hr>
+        <a class="nav-link active" data-access-feature="rapports:details" data-bs-toggle="pill" href="#details">Saisir un rapport</a>
+        <a class="nav-link" data-access-feature="rapports:analyseAssemblee" data-bs-toggle="pill" href="#rapportsSaisis">Rapports saisis</a>
+        <a class="nav-link" data-access-feature="rapports:absents" href="#rapportsManquants" data-bs-toggle="pill">Rapports manquants</a>
+        <a class="nav-link" data-access-feature="rapports:analyseAssemblee" data-bs-toggle="pill" href="#analyseAssemblee">Statistiques</a>
       </div>
     </div>
 
@@ -227,92 +348,62 @@
         <!-- Détails -->
         <div class="tab-pane fade show active" id="details">
           <div class="card p-3">
-            <h5 class="text-primary">Détails Prédication</h5>
+            <h5 class="text-primary mb-3">Saisie des rapports de service</h5>
             <div id="reportAccessNotice" class="alert alert-info d-none" role="status"></div>
-            <div id="delegatedActionPanel" class="alert alert-light border mb-3">
-              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-                <div>
-                  <strong>Autorisations sensibles</strong>
-                  <p class="small text-muted mb-2">Demandez au secrétaire ou au super-administrateur une autorisation précise. Chaque action reste séparée.</p>
-                  <div id="delegatedActionStatus" class="small" role="status" aria-live="polite"></div>
+            <details id="delegatedActionPanel" class="report-page-disclosure alert alert-light border mb-3 d-none">
+              <summary>Demander un accès complémentaire</summary>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                <div class="small">
+                  <div id="delegatedActionStatus" class="text-muted mt-1" role="status" aria-live="polite"></div>
                 </div>
-                <div class="d-flex flex-wrap gap-2">
-                  <button type="button" class="btn btn-sm btn-outline-primary" data-request-action="rapports:saisie-tous">Demander la saisie générale</button>
-                  <button type="button" class="btn btn-sm btn-outline-primary" data-request-action="rapports:absents">Demander la liste des absents</button>
-                  <button type="button" class="btn btn-sm btn-outline-primary" data-request-action="rapports:rappels">Demander l’envoi des rappels</button>
-                </div>
-              </div>
-            </div>
-            <div id="delegatedMissingReportsPanel" class="card p-3 mb-3" hidden>
-              <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
-                <div>
-                  <h6 class="mb-1">Suivi des rapports manquants</h6>
-                  <label for="delegatedMissingMonth" class="form-label mb-1">Mois du rapport</label>
-                  <input id="delegatedMissingMonth" type="month" class="form-control form-control-sm">
-                </div>
-                <div class="d-flex flex-wrap gap-2">
-                  <button type="button" class="btn btn-sm btn-outline-primary" id="loadDelegatedMissingReportsBtn">Afficher les rapports manquants</button>
-                  <button type="button" class="btn btn-sm btn-primary" id="sendDelegatedReportRemindersBtn" hidden>Envoyer les rappels</button>
+                <div class="delegated-action-controls">
+                  <label class="visually-hidden" for="delegatedActionSelect">Autorisation à demander</label>
+                  <select id="delegatedActionSelect" class="form-select form-select-sm">
+                    <option value="rapports:saisie-tous">Saisir les rapports de tous</option>
+                    <option value="rapports:absents">Voir les rapports manquants</option>
+                    <option value="rapports:rappels">Envoyer les rappels</option>
+                  </select>
+                  <button type="button" class="btn btn-sm btn-outline-primary" id="delegatedActionRequestBtn">Demander</button>
                 </div>
               </div>
-              <div id="delegatedMissingReportsStatus" class="small mt-2" role="status" aria-live="polite"></div>
-              <div class="table-responsive mt-2">
-                <table class="table table-sm mb-0">
-                  <thead><tr><th>Proclamateur</th><th>Groupe</th><th>Rappel</th></tr></thead>
-                  <tbody id="delegatedMissingReportsRows"></tbody>
-                </table>
-              </div>
-            </div>
+            </details>
             <div class="row mb-3">
               <div class="col-md-6">
-                <p class="mb-2"><strong>Mois sélectionné :</strong> <span id="currentMonthLabel">--</span></p>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">Choisir le mois</label>
+                <label class="form-label" for="detailMonthPicker">Mois du rapport</label>
                 <input id="detailMonthPicker" type="month" class="form-control" onchange="onDetailMonthChange(this.value)">
                 <select id="detailMonthSelect" class="form-select d-none" onchange="onDetailMonthChange(this.value)"></select>
-              </div>
-              <div class="col-md-6">
-                <div class="row gx-2">
-                  <div class="col-md-6">
-                    <div class="input-group">
-                      <div class="input-group-text">
-                        <input class="form-check-input mt-0" type="checkbox" id="detailUseServiceYear" onchange="onDetailUseServiceYearChange(this.checked)" title="Limiter les mois à l'année de service sélectionnée">
-                      </div>
-                      <select id="detailServiceYearSelect" class="form-select" onchange="onDetailServiceYearChange(this.value)"></select>
-                    </div>
-                    <div class="form-text">Cochez pour utiliser l'année de service</div>
-                     <div id="detailServiceYearInfo" class="mt-2"></div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="row gx-2">
-                      <div class="col-6">
-                        <div class="form-check">
-                          <input class="form-check-input" type="checkbox" id="multiMonthModeToggle" onchange="setMultiMonthMode(this.checked)">
-                          <label class="form-check-label" for="multiMonthModeToggle">Mode multi-mois</label>
-                        </div>
-                      </div>
-                      <div class="col-6">
-                        <button type="button" id="multiMonthFinishBtn" class="btn btn-outline-secondary w-100" onclick="finishMultiMonthEntry()" style="display:none;">Terminer</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <div class="form-text">Mois sélectionné : <span id="currentMonthLabel">--</span></div>
               </div>
             </div>
-            <section class="card p-3 mb-4" aria-labelledby="groupReportStatsTitle">
-              <h6 id="groupReportStatsTitle" class="text-primary mb-1">Statistiques des rapports par groupe</h6>
-              <p id="groupReportStatsPeriod" class="text-muted small mb-2"></p>
-              <div id="groupReportStats" aria-live="polite"></div>
-            </section>
-            <div class="row mb-4">
-              <div class="col-md-12">
-                <label class="form-label">Sélection</label>
-                <div class="btn-group w-100" role="group">
-                  <button type="button" class="btn btn-outline-primary" id="filterAllBtn" onclick="setDetailFilter('all')">TOUS</button>
-                  <button type="button" class="btn btn-outline-primary" id="filterGroupBtn" onclick="setDetailFilter('group')">GROUPE</button>
-                  <button type="button" class="btn btn-outline-primary" id="filterIndividualBtn" onclick="setDetailFilter('individual')">INDIVIDUEL</button>
+            <details class="report-page-disclosure mb-3">
+              <summary>Options avancées — année de service et saisie multi-mois</summary>
+              <div class="row gx-2 mt-2">
+                <div class="col-md-6">
+                  <div class="input-group">
+                    <div class="input-group-text">
+                      <input class="form-check-input mt-0" type="checkbox" id="detailUseServiceYear" onchange="onDetailUseServiceYearChange(this.checked)" title="Limiter les mois à l'année de service sélectionnée">
+                    </div>
+                    <select id="detailServiceYearSelect" class="form-select" onchange="onDetailServiceYearChange(this.value)"></select>
+                  </div>
+                  <div class="form-text">Cochez pour utiliser l'année de service</div>
+                  <div id="detailServiceYearInfo" class="mt-2"></div>
                 </div>
+                <div class="col-md-6 d-flex flex-wrap align-items-center gap-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="multiMonthModeToggle" onchange="setMultiMonthMode(this.checked)">
+                    <label class="form-check-label" for="multiMonthModeToggle">Mode multi-mois</label>
+                  </div>
+                  <button type="button" id="multiMonthFinishBtn" class="btn btn-outline-secondary" onclick="finishMultiMonthEntry()" style="display:none;">Terminer</button>
+                </div>
+              </div>
+            </details>
+            <div class="row mb-3" id="serviceReportEntry">
+              <div class="col-md-6">
+                <label class="form-label" for="detailFilterSelect">Choisir qui saisir</label>
+                <select id="detailFilterSelect" class="form-select" onchange="setDetailFilter(this.value)">
+                  <option value="individual">Une personne</option>
+                  <option value="group">Un groupe</option>
+                </select>
               </div>
             </div>
             <div id="detailGroupSelection" class="mb-4 d-none">
@@ -352,6 +443,12 @@
                 </tbody>
               </table>
             </div>
+
+            <details class="report-page-disclosure card p-3 mb-4" aria-labelledby="groupReportStatsTitle" hidden>
+              <summary id="groupReportStatsTitle">Statistiques des rapports par groupe</summary>
+              <p id="groupReportStatsPeriod" class="text-muted small mb-2"></p>
+              <div id="groupReportStats" aria-live="polite"></div>
+            </details>
 
             <div class="modal fade report-entry-modal" id="detailEntryModal" tabindex="-1" aria-labelledby="detailEntryModalTitle" aria-hidden="true">
               <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable report-entry-dialog">
@@ -421,8 +518,65 @@
           </div>
         </div>
 
+        <div class="tab-pane fade" id="rapportsSaisis">
+          <div class="card p-3">
+            <h5 class="text-primary mb-3">Rapports saisis</h5>
+            <div class="row gy-2 mb-3">
+              <div class="col-md-4">
+                <label class="form-label" for="submittedReportMonthPicker">Mois</label>
+                <input id="submittedReportMonthPicker" type="month" class="form-control">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="submittedReportGroupSelect">Groupe</label>
+                <select id="submittedReportGroupSelect" class="form-select"></select>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button type="button" class="btn btn-sm btn-outline-primary" id="submittedReportPrintBtn">Imprimer</button>
+              <button type="button" class="btn btn-sm btn-primary" id="submittedReportPdfBtn">Enregistrer en PDF</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="submittedReportShareBtn">Transférer le PDF</button>
+            </div>
+            <div id="submittedReportStatus" class="small mb-2" role="status" aria-live="polite"></div>
+            <div id="submittedReportResults"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="rapportsManquants">
+          <div class="card p-3">
+            <h5 class="text-primary mb-3">Rapports manquants par groupe</h5>
+            <div class="row gy-2 mb-3">
+              <div class="col-md-4">
+                <label class="form-label" for="missingReportMonthPicker">Mois</label>
+                <input id="missingReportMonthPicker" type="month" class="form-control">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="missingReportGroupSelect">Groupe</label>
+                <select id="missingReportGroupSelect" class="form-select"></select>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3 align-items-start">
+              <div id="completeReportActions" class="d-flex flex-wrap gap-2" hidden>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="missingReportPrintBtn">Imprimer le rapport complet</button>
+                <button type="button" class="btn btn-sm btn-primary" id="missingReportPdfBtn">Enregistrer le rapport complet</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="missingReportShareBtn">Transférer le rapport complet</button>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-primary" id="sendMissingReportRemindersBtn" hidden>Envoyer les rappels</button>
+            </div>
+            <details class="report-page-disclosure mb-3">
+              <summary>Exporter uniquement les rapports manquants</summary>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-primary" id="missingOnlyReportPrintBtn">Imprimer</button>
+                <button type="button" class="btn btn-sm btn-primary" id="missingOnlyReportPdfBtn">Enregistrer en PDF</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="missingOnlyReportShareBtn">Transférer le PDF</button>
+              </div>
+            </details>
+            <div id="missingReportStatus" class="small mb-2" role="status" aria-live="polite"></div>
+            <div id="missingReportResults"></div>
+          </div>
+        </div>
+
         <!-- Assistance aux Réunions -->
-        <div class="tab-pane fade" id="assistance">
+        <div class="tab-pane fade" id="assistance" hidden>
           <div class="card p-4">
             <h5 class="mb-3">Assistance aux Réunions</h5>
             <div class="border rounded-3 p-4 bg-light text-muted">
@@ -432,7 +586,7 @@
         </div>
 
         <!-- Moyennes Assemblée -->
-        <div class="tab-pane fade" id="assemblee">
+        <div class="tab-pane fade" id="assemblee" hidden>
           <div class="card p-3 mb-4">
             <h5 class="text-primary">Moyennes - Assemblée</h5>
             <div class="row gy-3">
@@ -486,7 +640,7 @@
         </div>
 
         <!-- Moyennes Groupe -->
-        <div class="tab-pane fade" id="groupe">
+        <div class="tab-pane fade" id="groupe" hidden>
           <div class="card p-3 mb-4">
             <h5 class="text-primary">Moyennes - Groupe</h5>
             <div class="row gy-3">
@@ -533,7 +687,7 @@
         </div>
 
         <!-- Moyennes Proclamateurs -->
-        <div class="tab-pane fade" id="proclamateurs">
+        <div class="tab-pane fade" id="proclamateurs" hidden>
           <div class="card p-3 mb-4">
             <h5 class="text-primary">Moyennes - Proclamateurs</h5>
             <div class="row gy-3">
@@ -580,7 +734,7 @@
         </div>
 
         <!-- Pionniers Permanents -->
-        <div class="tab-pane fade" id="pp">
+        <div class="tab-pane fade" id="pp" hidden>
           <div class="card p-3 mb-4">
             <h5 class="text-primary">Pionniers Permanents</h5>
             <div class="row gy-3">
@@ -627,7 +781,7 @@
         </div>
 
         <!-- Pionniers Auxiliaires -->
-        <div class="tab-pane fade" id="pa">
+        <div class="tab-pane fade" id="pa" hidden>
           <div class="card p-3 mb-4">
             <h5 class="text-primary">Pionniers Auxiliaires</h5>
             <div class="row gy-3">
@@ -676,7 +830,7 @@
         <!-- Analyse Assemblée -->
         <div class="tab-pane fade" id="analyseAssemblee">
           <div class="card p-3 mb-4">
-            <h5 class="text-primary">Analyse de l’assemblée</h5>
+            <h5 class="text-primary">Statistiques de la période</h5>
             <div class="row gy-3">
               <div class="col-md-4">
                 <label class="form-label">Période</label>
@@ -707,12 +861,12 @@
           </div>
 
           <div class="card p-3">
-            <h6>Résultats de l’analyse</h6>
+            <h6>Rapports par groupe</h6>
             <div id="analysisSummary" class="mb-3"></div>
+            <div id="analysisTables" class="mb-4"></div>
             <div class="mb-4" style="height: 280px;">
               <canvas id="statsChart" aria-label="Graphique des statistiques mensuelles"></canvas>
             </div>
-            <div id="analysisTables"></div>
           </div>
         </div>
 
@@ -732,6 +886,7 @@
 
 <script src="vendor/bootstrap.bundle.js"></script>
 <script src="vendor/chart.js"></script>
+<script src="vendor/html2pdf.bundle.js"></script>
 <script>
   let db;
   let proclamateurs = [];
@@ -745,6 +900,14 @@
   let canViewGroupReports = false;
   let reportSyncRefreshTimer = null;
   let delegatedActionPermissions = {};
+  let missingReportViewData = [];
+  let missingReportRequestId = 0;
+  let missingReportViewUsesRemoteData = false;
+  const delegatedActionLabels = {
+    'rapports:saisie-tous': 'Saisir les rapports de tous',
+    'rapports:absents': 'Voir les rapports manquants',
+    'rapports:rappels': 'Envoyer les rappels'
+  };
   const reportSyncRefreshStores = new Set();
   let detailFilter = 'none';
   let detailGroup = '';
@@ -868,6 +1031,12 @@
       || isGroupReportPrivileged(groupName);
   }
 
+  function canSendReportRemindersForGroup(groupName) {
+    return isUnrestrictedReportRole(reportAccess?.role)
+      || delegatedActionPermissions['rapports:rappels'] === true
+      || isGroupManager(reportAccess?.proclamateurId, groupName);
+  }
+
   function setReportAccessNotice(message, visible = true) {
     const notice = document.getElementById('reportAccessNotice');
     if (!notice) return;
@@ -875,50 +1044,86 @@
     notice.classList.toggle('d-none', !visible);
   }
 
+  function updateDelegatedActionPanel() {
+    const panel = document.getElementById('delegatedActionPanel');
+    const select = document.getElementById('delegatedActionSelect');
+    const button = document.getElementById('delegatedActionRequestBtn');
+    if (!panel || !select || !button) return;
+    const hasFullAccess = isUnrestrictedReportRole(reportAccess?.role);
+    const hasEveryAction = Object.keys(delegatedActionLabels).every(key => delegatedActionPermissions[key] === true);
+    panel.classList.toggle('d-none', hasFullAccess || hasEveryAction);
+    if (hasFullAccess || hasEveryAction) return;
+
+    Object.entries(delegatedActionLabels).forEach(([key, label]) => {
+      const option = select.querySelector(`option[value="${key}"]`);
+      if (!option) return;
+      const state = delegatedActionPermissions.statuses?.[key];
+      option.textContent = `${label}${delegatedActionPermissions[key] === true
+        ? ' — accordée'
+        : state === 'pending'
+          ? ' — en attente'
+          : state === 'rejected'
+            ? ' — refusée'
+            : ''}`;
+    });
+
+    const action = select.value;
+    const state = delegatedActionPermissions.statuses?.[action];
+    const approved = delegatedActionPermissions[action] === true;
+    const canRequest = Boolean(window.appAuth?.client && window.appAuth?.config?.assemblyId);
+    button.disabled = !canRequest || approved || state === 'pending';
+    button.textContent = approved
+      ? 'Déjà accordée'
+      : state === 'pending'
+        ? 'En attente'
+        : state === 'rejected'
+          ? 'Redemander'
+          : 'Demander';
+  }
+
   async function loadDelegatedActionPermissions() {
-    if (!window.appAuth?.client || !window.appAuth?.config?.assemblyId) return;
+    if (!window.appAuth?.client || !window.appAuth?.config?.assemblyId) {
+      document.getElementById('delegatedActionStatus').textContent = 'Connexion indisponible : impossible de charger les autorisations.';
+      updateDelegatedActionPanel();
+      if (reportScopeReady) applyReportAccessScope();
+      return;
+    }
     const { data, error } = await window.appAuth.client.rpc('get_my_assembly_action_permissions', {
       target_assembly_id: window.appAuth.config.assemblyId
     });
     if (error) {
       document.getElementById('delegatedActionStatus').textContent = 'Impossible de charger vos autorisations.';
+      updateDelegatedActionPanel();
+      if (reportScopeReady) applyReportAccessScope();
       return;
     }
     delegatedActionPermissions = data || {};
-    const actionLabels = {
-      'rapports:saisie-tous': 'saisie générale',
-      'rapports:absents': 'liste des rapports manquants',
-      'rapports:rappels': 'envoi des rappels'
-    };
-    document.querySelectorAll('[data-request-action]').forEach(button => {
-      const key = button.dataset.requestAction;
-      const state = delegatedActionPermissions.statuses?.[key];
-      const approved = delegatedActionPermissions[key] === true;
-      button.disabled = approved || state === 'pending';
-      button.textContent = approved
-        ? 'Autorisation accordée'
-        : state === 'pending'
-          ? 'Demande en attente'
-          : state === 'rejected'
-            ? 'Redemander — ' + actionLabels[key]
-            : 'Demander ' + actionLabels[key];
-    });
-    const granted = Object.entries(actionLabels)
+    const granted = Object.entries(delegatedActionLabels)
       .filter(([key]) => delegatedActionPermissions[key] === true)
-      .map(([, label]) => label);
+      .map(([, label]) => label.toLocaleLowerCase('fr'));
     document.getElementById('delegatedActionStatus').textContent = granted.length
       ? `Autorisations actives : ${granted.join(', ')}.`
       : Object.values(delegatedActionPermissions.statuses || {}).includes('pending')
         ? 'Votre demande est en attente de décision du secrétaire.'
-        : 'Aucune autorisation sensible active.';
-    updateDelegatedMissingReportsPanel();
-    if (!document.getElementById('delegatedMissingReportsPanel').hidden) {
-      await loadDelegatedMissingReports();
+        : 'Choisissez une action pour demander un accès complémentaire.';
+    updateDelegatedActionPanel();
+    if (reportScopeReady) {
+      applyReportAccessScope();
+      populateGroupSelect();
+      populateReportGroupSelects();
+      refreshDetailList();
+      renderDetailRecords(detailRecords);
+      renderSubmittedReportView();
+      if (document.getElementById('rapportsManquants').classList.contains('active')) refreshMissingReportView();
+      refreshAllReports();
     }
   }
 
   async function requestDelegatedAction(actionKey) {
     const status = document.getElementById('delegatedActionStatus');
+    if (!delegatedActionLabels[actionKey] || isUnrestrictedReportRole(reportAccess?.role)) return;
+    const requestButton = document.getElementById('delegatedActionRequestBtn');
+    requestButton.disabled = true;
     status.textContent = 'Envoi de la demande au secrétaire…';
     const { data, error } = await window.appAuth.client.rpc('request_assembly_action', {
       target_assembly_id: window.appAuth.config.assemblyId,
@@ -926,6 +1131,7 @@
     });
     if (error) {
       status.textContent = `Demande impossible : ${error.message || error}`;
+      requestButton.disabled = false;
       return;
     }
     await loadDelegatedActionPermissions();
@@ -934,92 +1140,56 @@
       : 'Demande envoyée. Une notification a été créée pour les administrateurs concernés.';
   }
 
-  function updateDelegatedMissingReportsPanel() {
-    const panel = document.getElementById('delegatedMissingReportsPanel');
-    const remindersButton = document.getElementById('sendDelegatedReportRemindersBtn');
-    if (!panel || !remindersButton) return;
-    const canView = delegatedActionPermissions['rapports:absents'] === true;
-    const canRemind = delegatedActionPermissions['rapports:rappels'] === true;
-    panel.hidden = !canView && !canRemind;
-    remindersButton.hidden = !canRemind;
-    if (!panel.hidden) {
-      const month = document.getElementById('delegatedMissingMonth');
-      if (month && !month.value) month.value = currentMonthKey;
-    }
-  }
-
-  async function loadDelegatedMissingReports() {
-    const month = document.getElementById('delegatedMissingMonth').value;
-    const status = document.getElementById('delegatedMissingReportsStatus');
-    const rows = document.getElementById('delegatedMissingReportsRows');
-    const remindersButton = document.getElementById('sendDelegatedReportRemindersBtn');
-    if (!/^\d{4}-\d{2}$/.test(month)) {
-      status.textContent = 'Choisissez un mois valide.';
-      rows.replaceChildren();
-      return;
-    }
-    status.textContent = 'Chargement des rapports manquants…';
-    rows.replaceChildren();
-    remindersButton.disabled = true;
-    const { data, error } = await window.appAuth.client.rpc('get_assembly_report_reminder_status', {
-      target_assembly_id: window.appAuth.config.assemblyId,
-      target_month: month,
-      target_group: null
-    });
-    if (error) {
-      status.textContent = `Impossible de charger la liste : ${error.message || error}`;
-      return;
-    }
-    const missing = Array.isArray(data) ? data : [];
-    missing.forEach(item => {
-      const row = document.createElement('tr');
-      [item.memberName || item.proclamateurId || 'Sans nom', item.group || '—', item.reminderSent ? 'Déjà rappelé' : 'Pas encore'].forEach(value => {
-        const cell = document.createElement('td');
-        cell.textContent = String(value);
-        row.appendChild(cell);
-      });
-      rows.appendChild(row);
-    });
-    status.textContent = missing.length
-      ? `${missing.length} rapport(s) manquant(s) pour ${formatMonthKey(month)}.`
-      : `Aucun rapport manquant pour ${formatMonthKey(month)}.`;
-    remindersButton.disabled = missing.length === 0;
-  }
-
   async function sendDelegatedReportReminders() {
-    const month = document.getElementById('delegatedMissingMonth').value;
-    const status = document.getElementById('delegatedMissingReportsStatus');
-    const button = document.getElementById('sendDelegatedReportRemindersBtn');
-    if (delegatedActionPermissions['rapports:rappels'] !== true || !/^\d{4}-\d{2}$/.test(month)) return;
+    const month = document.getElementById('missingReportMonthPicker').value;
+    const group = document.getElementById('missingReportGroupSelect').value;
+    const status = document.getElementById('missingReportStatus');
+    const button = document.getElementById('sendMissingReportRemindersBtn');
+    const canRemind = canSendReportRemindersForGroup(group);
+    if (!canRemind || !/^\d{4}-\d{2}$/.test(month)) return;
     button.disabled = true;
-    status.textContent = 'Envoi des rappels en cours…';
+    status.textContent = `Envoi des rappels pour le groupe « ${group} »…`;
     const { data, error } = await window.appAuth.client.rpc('send_assembly_report_reminders', {
       target_assembly_id: window.appAuth.config.assemblyId,
       target_month: month,
-      target_group: null
+      target_group: group || null
     });
     if (error) {
       status.textContent = `Envoi impossible : ${error.message || error}`;
       button.disabled = false;
       return;
     }
-    status.textContent = `Rappels envoyés dans l’application à ${Number(data?.proclamateurs || 0)} proclamateur(s).`;
-    await loadDelegatedMissingReports();
+    showToast(`Rappels envoyés à ${Number(data?.proclamateurs || 0)} proclamateur(s).`, 'success');
+    await refreshMissingReportView();
   }
 
   function updateReportTabVisibility(hasFullAccess) {
     const groupTabs = new Set(['rapports:analyseAssemblee', 'rapports:groupe', 'rapports:proclamateurs']);
     document.querySelectorAll('#rapportMenu [data-access-feature]').forEach(link => {
       const feature = link.dataset.accessFeature;
-      const allowed = hasFullAccess || feature === 'rapports:details' || (canViewGroupReports && groupTabs.has(feature));
+      const allowed = hasFullAccess
+        || feature === 'rapports:details'
+        || (canViewGroupReports && groupTabs.has(feature))
+        || (feature === 'rapports:analyseAssemblee' && (reportAccess?.pages || []).includes(feature))
+        || (feature === 'rapports:absents' && (
+          canViewGroupReports
+          || delegatedActionPermissions['rapports:absents'] === true
+          || delegatedActionPermissions['rapports:rappels'] === true
+        ));
+      link.hidden = !allowed;
       link.classList.toggle('d-none', !allowed);
     });
     const activeLink = document.querySelector('#rapportMenu .nav-link.active');
     if (activeLink?.classList.contains('d-none')) {
       document.querySelector('#rapportMenu [data-access-feature="rapports:details"]')?.click();
     }
-    const statsSection = document.getElementById('groupReportStats')?.closest('section');
+    const statsSection = document.getElementById('groupReportStats')?.closest('details');
     statsSection?.classList.toggle('d-none', !hasFullAccess && !canViewGroupReports);
+    const remindersButton = document.getElementById('sendMissingReportRemindersBtn');
+    if (remindersButton) {
+      const selectedGroup = document.getElementById('missingReportGroupSelect')?.value || '';
+      remindersButton.hidden = !selectedGroup || !canSendReportRemindersForGroup(selectedGroup);
+    }
   }
 
   function applyReportAccessScope() {
@@ -1150,13 +1320,29 @@
   async function initializeReportPage() {
     await mergeLegacyReports();
     reportAccess = window.appAuthAccess?.getCached() || null;
-    await loadDelegatedActionPermissions();
-    document.querySelectorAll('[data-request-action]').forEach(button => {
-      button.addEventListener('click', () => requestDelegatedAction(button.dataset.requestAction));
+    const delegatedActionSelect = document.getElementById('delegatedActionSelect');
+    delegatedActionSelect.addEventListener('change', updateDelegatedActionPanel);
+    document.getElementById('delegatedActionRequestBtn').addEventListener('click', () => {
+      requestDelegatedAction(delegatedActionSelect.value);
     });
-    document.getElementById('loadDelegatedMissingReportsBtn').addEventListener('click', loadDelegatedMissingReports);
-    document.getElementById('sendDelegatedReportRemindersBtn').addEventListener('click', sendDelegatedReportReminders);
-    document.getElementById('delegatedMissingMonth').addEventListener('change', loadDelegatedMissingReports);
+    await loadDelegatedActionPermissions();
+    document.getElementById('submittedReportMonthPicker').addEventListener('change', event => onReportViewMonthChange(event.target.value));
+    document.getElementById('missingReportMonthPicker').addEventListener('change', event => onReportViewMonthChange(event.target.value));
+    document.getElementById('submittedReportGroupSelect').addEventListener('change', renderSubmittedReportView);
+    document.getElementById('missingReportGroupSelect').addEventListener('change', renderMissingReportView);
+    document.getElementById('submittedReportPrintBtn').addEventListener('click', () => exportGroupReport('submitted', 'print'));
+    document.getElementById('submittedReportPdfBtn').addEventListener('click', () => exportGroupReport('submitted', 'save'));
+    document.getElementById('submittedReportShareBtn').addEventListener('click', () => exportGroupReport('submitted', 'share'));
+    document.getElementById('missingReportPrintBtn').addEventListener('click', () => exportGroupReport('complete', 'print'));
+    document.getElementById('missingReportPdfBtn').addEventListener('click', () => exportGroupReport('complete', 'save'));
+    document.getElementById('missingReportShareBtn').addEventListener('click', () => exportGroupReport('complete', 'share'));
+    document.getElementById('missingOnlyReportPrintBtn').addEventListener('click', () => exportGroupReport('missing', 'print'));
+    document.getElementById('missingOnlyReportPdfBtn').addEventListener('click', () => exportGroupReport('missing', 'save'));
+    document.getElementById('missingOnlyReportShareBtn').addEventListener('click', () => exportGroupReport('missing', 'share'));
+    document.getElementById('sendMissingReportRemindersBtn').addEventListener('click', sendDelegatedReportReminders);
+    document.querySelector('#rapportMenu a[href="#rapportsSaisis"]').addEventListener('shown.bs.tab', renderSubmittedReportView);
+    document.querySelector('#rapportMenu a[href="#rapportsManquants"]').addEventListener('shown.bs.tab', refreshMissingReportView);
+    document.querySelector('#rapportMenu a[href="#analyseAssemblee"]').addEventListener('shown.bs.tab', refreshAnalysisReport);
     if (db.objectStoreNames.contains('groupLeaders')) {
       groupLeaders = await new Promise((resolve, reject) => {
         const request = getObjectStore('groupLeaders').getAll();
@@ -1168,12 +1354,14 @@
     selectedDetailMonthKey = currentMonthKey;
     document.getElementById('currentMonthLabel').textContent = formatMonthKey(selectedDetailMonthKey);
     setSelectedDetailMonthValue(selectedDetailMonthKey);
+    document.getElementById('submittedReportMonthPicker').value = selectedDetailMonthKey;
+    document.getElementById('missingReportMonthPicker').value = selectedDetailMonthKey;
     document.getElementById('detailSearchInput').value = '';
     document.getElementById('detailGroupSelect').innerHTML = '<option value="">-- Choisir un groupe --</option>';
     loadProclamateurs();
     loadPASubscriptions();
     loadDetailRecords();
-    setDetailFilter('none');
+    setDetailFilter('individual');
     populateAnalysisYearSelect();
     setupAnalysisInputs();
     setupSectionInputs();
@@ -1198,8 +1386,11 @@
       allProclamateurs = request.result || [];
       applyReportAccessScope();
       populateGroupSelect();
+      populateReportGroupSelects();
       populateSectionGroupSelects();
       refreshDetailList();
+      renderSubmittedReportView();
+      if (document.getElementById('rapportsManquants').classList.contains('active')) refreshMissingReportView();
       refreshAllReports();
       updateStatsChart();
     };
@@ -1224,7 +1415,10 @@
     request.onsuccess = () => {
       allDetailRecords = request.result || [];
       applyReportAccessScope();
+      populateReportGroupSelects();
       renderDetailRecords(detailRecords);
+      renderSubmittedReportView();
+      if (document.getElementById('rapportsManquants').classList.contains('active')) refreshMissingReportView();
       refreshAnalysisReport();
       refreshAllReports();
       updateStatsChart();
@@ -1262,9 +1456,9 @@
     statsChart = new Chart(ctx, {
       type: 'bar',
       data: {
-        labels: ['Enregistrements ce mois', 'Proclamateurs actifs', 'PA actifs'],
+        labels: ['Rapports saisis', 'Proclamateurs ayant remis', 'PA actifs'],
         datasets: [{
-          label: `Statistiques ${formatMonthKey(currentMonthKey)}`,
+          label: `Statistiques ${formatMonthKey(selectedDetailMonthKey || currentMonthKey)}`,
           data: [0, 0, 0],
           backgroundColor: ['#0d6efd', '#28a745', '#ffc107']
         }]
@@ -1279,13 +1473,17 @@
 
   function updateStatsChart() {
     if (!statsChart) return;
-    const monthRecords = detailRecords.filter(record => record.month === currentMonthKey);
-    const activeProclamateurs = new Set(monthRecords.map(record => record.proclamateurId));
+    const { start, end } = getSelectedAnalysisRange();
+    const periodRecords = detailRecords.filter(record => isRecordInRange(record, start, end));
+    const activeProclamateurs = new Set(periodRecords.map(record => String(record.proclamateurId)));
     const activePA = new Set(paSubscriptions
-      .filter(record => record.selectedMonths && record.selectedMonths.includes(currentMonthKey))
-      .map(record => record.proclamateurId));
-    statsChart.data.datasets[0].data = [monthRecords.length, activeProclamateurs.size, activePA.size];
-    statsChart.data.datasets[0].label = `Statistiques ${formatMonthKey(currentMonthKey)}`;
+      .filter(record => record.selectedMonths?.some(monthKey => {
+        const monthRange = getMonthRange(monthKey);
+        return monthRange.start >= start && monthRange.end <= end;
+      }))
+      .map(record => String(record.proclamateurId)));
+    statsChart.data.datasets[0].data = [periodRecords.length, activeProclamateurs.size, activePA.size];
+    statsChart.data.datasets[0].label = `Statistiques ${formatRange(start, end)}`;
     statsChart.update();
   }
 
@@ -1301,8 +1499,8 @@
   }
 
   function setupAnalysisInputs() {
-    document.getElementById('analyseMonthPicker').value = currentMonthKey;
-    document.getElementById('analyseEndMonthPicker').value = currentMonthKey;
+    document.getElementById('analyseMonthPicker').value = selectedDetailMonthKey || currentMonthKey;
+    document.getElementById('analyseEndMonthPicker').value = selectedDetailMonthKey || currentMonthKey;
     document.getElementById('analyseServiceYearSelect').value = currentYear;
     document.getElementById('analysePeriodType').value = 'month';
     onAnalysePeriodTypeChange('month');
@@ -1724,16 +1922,16 @@
     yearWrapper.classList.toggle('d-none', value !== 'serviceYear');
     endMonthWrapper.classList.toggle('d-none', value !== 'last3' && value !== 'last6');
     if (value === 'month') {
-      document.getElementById('analyseMonthPicker').value = currentMonthKey;
-      analysisMonthKey = currentMonthKey;
+      analysisMonthKey = selectedDetailMonthKey || currentMonthKey;
+      document.getElementById('analyseMonthPicker').value = analysisMonthKey;
     }
     if (value === 'serviceYear') {
-      document.getElementById('analyseServiceYearSelect').value = currentYear;
-      analysisServiceYear = currentYear;
+      analysisServiceYear = computeServiceYearFromMonth(selectedDetailMonthKey || currentMonthKey);
+      document.getElementById('analyseServiceYearSelect').value = analysisServiceYear;
     }
     if (value === 'last3' || value === 'last6') {
-      document.getElementById('analyseEndMonthPicker').value = currentMonthKey;
-      analysisEndMonthKey = currentMonthKey;
+      analysisEndMonthKey = selectedDetailMonthKey || currentMonthKey;
+      document.getElementById('analyseEndMonthPicker').value = analysisEndMonthKey;
     }
   }
 
@@ -1795,68 +1993,563 @@
 
   function refreshAnalysisReport() {
     const { start, end } = getSelectedAnalysisRange();
-    const filteredRecords = detailRecords.filter(record => {
-      if (!record.month) {
-        return false;
-      }
-      const monthRange = monthKeyToRange(record.month);
-      return monthRange.start >= start && monthRange.end <= end;
-    });
-    const grouped = {};
-    filteredRecords.forEach(record => {
-      const id = String(record.proclamateurId || '').trim();
-      const identityKey = getCanonicalIdentityName(record.nom) || id.toLowerCase();
-      if (!grouped[identityKey]) {
-        grouped[identityKey] = {
-          id,
-          name: record.nom,
-          service: record.service,
-          groupe: record.groupe,
-          months: {},
-          totalAprecher: 0,
-          totalCours: 0,
-          totalHeures: 0,
-          countMonths: 0
-        };
-      }
-      const monthKey = `${record.month}`;
-      if (!grouped[identityKey].months[monthKey]) {
-        grouped[identityKey].months[monthKey] = { aprecher: false, cours: 0, heures: 0 };
-      }
-      grouped[identityKey].months[monthKey].aprecher = grouped[identityKey].months[monthKey].aprecher || record.aprecher === 'yes';
-      grouped[identityKey].months[monthKey].cours += getReportCourseCount(record);
-      grouped[identityKey].months[monthKey].heures += Number(record.heures || 0);
-    });
-    Object.values(grouped).forEach(item => {
-      item.countMonths = Object.keys(item.months).length;
-      item.totalAprecher = Object.values(item.months).filter(m => m.aprecher).length;
-      item.totalCours = Object.values(item.months).reduce((sum, m) => sum + m.cours, 0);
-      item.totalHeures = Object.values(item.months).reduce((sum, m) => sum + m.heures, 0);
-    });
-    renderAnalysisReport(grouped, start, end);
+    renderAnalysisReport(start, end);
+    updateStatsChart();
   }
 
-  function renderAnalysisReport(grouped, start, end) {
+  function renderAnalysisReport(start, end) {
     const summary = document.getElementById('analysisSummary');
     const tables = document.getElementById('analysisTables');
-    const rows = Object.values(grouped).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'fr', { sensitivity: 'base' }));
-    summary.innerHTML = `<p><strong>Période :</strong> ${formatRange(start, end)}</p><p><strong>Proclamateurs trouvés :</strong> ${rows.length}</p>`;
+    const monthKeys = getMonthKeysBetween(start, end);
+    const monthKeySet = new Set(monthKeys);
+    const groups = new Map();
+
+    proclamateurs.forEach(member => {
+      const name = getReportGroupName(member.groupe);
+      const key = normalizeReportGroup(name);
+      if (!groups.has(key)) groups.set(key, { name, members: [] });
+      groups.get(key).members.push(member);
+    });
+
+    const submittedMonthsByMember = new Map();
+    detailRecords.forEach(record => {
+      const memberId = String(record.proclamateurId || '');
+      if (!memberId || !monthKeySet.has(record.month)) return;
+      if (!submittedMonthsByMember.has(memberId)) submittedMonthsByMember.set(memberId, new Set());
+      submittedMonthsByMember.get(memberId).add(record.month);
+    });
+
+    const rows = [...groups.values()]
+      .map(group => {
+        const members = group.members
+          .map(member => {
+            const submittedMonths = submittedMonthsByMember.get(String(member.id)) || new Set();
+            const received = monthKeys.filter(month => submittedMonths.has(month));
+            const missing = monthKeys.filter(month => !submittedMonths.has(month));
+            return {
+              name: getMemberFullName(member) || String(member.id),
+              received,
+              missing
+            };
+          })
+          .sort((left, right) => left.name.localeCompare(right.name, 'fr', { sensitivity: 'base' }));
+        const received = members.reduce((total, member) => total + member.received.length, 0);
+        const total = members.length * monthKeys.length;
+        return {
+          name: group.name,
+          members,
+          received,
+          missing: total - received,
+          total,
+          percentage: total ? Math.round(received / total * 100) : 0
+        };
+      })
+      .sort((left, right) => left.name.localeCompare(right.name, 'fr', { sensitivity: 'base' }));
+
+    const totals = rows.reduce((result, group) => ({
+      received: result.received + group.received,
+      missing: result.missing + group.missing,
+      total: result.total + group.total
+    }), { received: 0, missing: 0, total: 0 });
+
+    summary.innerHTML = `<p class="mb-1"><strong>Période :</strong> ${formatRange(start, end)}</p>
+      <p class="text-muted small mb-0">Les totaux comptent un rapport attendu par proclamateur et par mois de la période.</p>`;
     if (!rows.length) {
-      tables.innerHTML = '<p class="text-center text-muted">Aucun enregistrement trouvé pour la période sélectionnée.</p>';
+      tables.innerHTML = '<p class="text-center text-muted mb-0">Aucun proclamateur disponible pour cette période.</p>';
       return;
     }
-    const permanentServices = ['PP', 'Ancien PP', 'Assistant PP'];
-    const permanentRows = rows.filter(item => permanentServices.includes(String(item.service || '').trim()));
-    const otherRows = rows.filter(item => !permanentServices.includes(String(item.service || '').trim()));
-    const renderTable = (title, tableRows) => `
-      <section class="mb-4">
-        <h6 class="text-primary border-bottom pb-2">${title} (${tableRows.length})</h6>
-        ${tableRows.length ? `<div class="table-responsive"><table class="table table-sm table-striped mb-0">
-          <thead><tr><th>ID</th><th>Nom</th><th>Service</th><th>Groupe</th><th>Mois prêchés</th><th>Total cours</th><th>Total heures</th></tr></thead>
-          <tbody>${tableRows.map(item => `<tr><td>${item.id}</td><td>${item.name}</td><td>${item.service || '-'}</td><td>${item.groupe || '-'}</td><td>${item.totalAprecher} / ${item.countMonths}</td><td>${item.totalCours}</td><td>${item.totalHeures}</td></tr>`).join('')}</tbody>
-        </table></div>` : '<p class="text-muted mb-0">Aucun rapport dans cette catégorie.</p>'}
-      </section>`;
-    tables.innerHTML = renderTable('Pionniers permanents', permanentRows) + renderTable('Autres proclamateurs', otherRows);
+
+    const renderNameDetails = group => `
+      <details class="report-page-disclosure">
+        <summary>Voir les noms</summary>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <thead><tr><th scope="col">Proclamateur</th><th scope="col">Rapports remis</th><th scope="col">Rapports manquants</th></tr></thead>
+            <tbody>${group.members.map(member => `
+              <tr>
+                <th scope="row">${escapeReportHtml(member.name)}</th>
+                <td>${member.received.length ? member.received.map(formatMonthKey).join(', ') : '—'}</td>
+                <td>${member.missing.length ? member.missing.map(formatMonthKey).join(', ') : '—'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </details>`;
+
+    tables.innerHTML = `<div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th scope="col">Groupe</th><th scope="col">Rapports remis</th><th scope="col">Rapports manquants</th><th scope="col">Total attendu</th><th scope="col">Taux de remise</th><th scope="col">Détail</th></tr>
+        </thead>
+        <tbody>
+          ${rows.map(group => `<tr>
+            <th scope="row">${escapeReportHtml(group.name)}</th>
+            <td>${group.received}</td>
+            <td>${group.missing}</td>
+            <td>${group.total}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" role="progressbar" aria-label="Taux de remise pour ${escapeReportHtml(group.name)}" aria-valuenow="${group.percentage}" aria-valuemin="0" aria-valuemax="100" style="height:0.65rem; min-width:4rem">
+                  <div class="progress-bar ${group.percentage < 50 ? 'bg-danger' : group.percentage < 100 ? 'bg-warning' : 'bg-success'}" style="width:${group.percentage}%"></div>
+                </div>
+                <span class="small">${group.percentage}%</span>
+              </div>
+            </td>
+            <td>${renderNameDetails(group)}</td>
+          </tr>`).join('')}
+          <tr class="table-primary fw-bold">
+            <th scope="row">Toute l’assemblée</th>
+            <td>${totals.received}</td>
+            <td>${totals.missing}</td>
+            <td>${totals.total}</td>
+            <td>${totals.total ? Math.round(totals.received / totals.total * 100) : 0}%</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>`;
+  }
+
+  function getReportGroupName(value) {
+    return String(value || '').trim() || 'Sans groupe';
+  }
+
+  function setReportGroupOptions(select, groups, selectedValue) {
+    const sortedGroups = [...new Set(groups)]
+      .sort((left, right) => left.localeCompare(right, 'fr', { sensitivity: 'base' }));
+    select.replaceChildren();
+    if (!sortedGroups.length) {
+      select.add(new Option('Aucun groupe disponible', ''));
+      return;
+    }
+    sortedGroups.forEach(group => select.add(new Option(group, group)));
+    select.value = sortedGroups.includes(selectedValue) ? selectedValue : sortedGroups[0];
+  }
+
+  function populateReportGroupSelects() {
+    const groups = [
+      ...proclamateurs.map(member => getReportGroupName(member.groupe)),
+      ...detailRecords.map(record => getReportGroupName(record.groupe))
+    ];
+    const submittedSelect = document.getElementById('submittedReportGroupSelect');
+    const missingSelect = document.getElementById('missingReportGroupSelect');
+    if (!submittedSelect || !missingSelect) return;
+    setReportGroupOptions(submittedSelect, groups, submittedSelect.value);
+    if (!missingReportViewUsesRemoteData) {
+      setReportGroupOptions(missingSelect, groups, missingSelect.value);
+    }
+  }
+
+  function getSubmittedReportRows(groupName, month) {
+    return detailRecords
+      .filter(record => {
+        if (record.month !== month) return false;
+        const member = proclamateurs.find(item => String(item.id) === String(record.proclamateurId));
+        return normalizeReportGroup(getReportGroupName(record.groupe || member?.groupe))
+          === normalizeReportGroup(getReportGroupName(groupName));
+      })
+      .map(record => {
+        const member = proclamateurs.find(item => String(item.id) === String(record.proclamateurId));
+        return {
+          record,
+          name: getMemberFullName(member || {})
+            || String(record.nom || record.proclamateurId || 'Sans nom'),
+          service: member?.service || record.service || '—'
+        };
+      })
+      .sort((left, right) => left.name.localeCompare(right.name, 'fr', { sensitivity: 'base' }));
+  }
+
+  function getMissingReportRows(groupName, month) {
+    if (missingReportViewUsesRemoteData) {
+      return missingReportViewData
+        .filter(item => normalizeReportGroup(getReportGroupName(item.group))
+          === normalizeReportGroup(getReportGroupName(groupName)))
+        .map(item => ({
+          name: item.memberName || item.proclamateurId || 'Sans nom',
+          service: '—',
+          phone: item.phone || '',
+          record: null,
+          status: 'Manquant'
+        }))
+        .sort((left, right) => left.name.localeCompare(right.name, 'fr', { sensitivity: 'base' }));
+    }
+
+    return proclamateurs
+      .filter(member => normalizeReportGroup(getReportGroupName(member.groupe))
+        === normalizeReportGroup(getReportGroupName(groupName)))
+      .map(member => {
+        const record = detailRecords.find(item =>
+          String(item.proclamateurId) === String(member.id) && item.month === month
+        ) || null;
+        return {
+          name: getMemberFullName(member) || String(member.id),
+          service: member.service || '—',
+          phone: String(member.telephone || '').trim(),
+          record,
+          status: record ? 'Saisi' : 'Manquant'
+        };
+      })
+      .filter(row => !row.record)
+      .sort((left, right) => left.name.localeCompare(right.name, 'fr', { sensitivity: 'base' }));
+  }
+
+  function updateReportExportButtons(type, hasRows) {
+    const prefix = type === 'submitted' ? 'submittedReport' : 'missingOnlyReport';
+    ['PrintBtn', 'PdfBtn', 'ShareBtn'].forEach(suffix => {
+      const button = document.getElementById(`${prefix}${suffix}`);
+      if (button) button.disabled = !hasRows;
+    });
+  }
+
+  function renderSubmittedReportView() {
+    const groupName = document.getElementById('submittedReportGroupSelect').value;
+    const month = document.getElementById('submittedReportMonthPicker').value || selectedDetailMonthKey || currentMonthKey;
+    const status = document.getElementById('submittedReportStatus');
+    const results = document.getElementById('submittedReportResults');
+    const rows = groupName ? getSubmittedReportRows(groupName, month) : [];
+    updateReportExportButtons('submitted', rows.length > 0);
+    if (!groupName) {
+      status.textContent = 'Aucun groupe disponible.';
+      results.replaceChildren();
+      return;
+    }
+    status.textContent = rows.length
+      ? `${rows.length} rapport(s) saisi(s) dans le groupe « ${groupName} » pour ${formatMonthKey(month)}.`
+      : `Aucun rapport saisi dans le groupe « ${groupName} » pour ${formatMonthKey(month)}.`;
+    results.innerHTML = rows.length ? `
+      <h6 class="mb-2">${escapeReportHtml(groupName)} — ${formatMonthKey(month)}</h6>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle">
+          <thead><tr><th>Nom</th><th>Sert comme</th><th>A prêché</th><th>Cours / études</th><th>Heures</th></tr></thead>
+          <tbody>${rows.map(({ record, name, service }) => `
+            <tr>
+              <td>${escapeReportHtml(name)}</td>
+              <td>${escapeReportHtml(service)}</td>
+              <td>${record.aprecher === 'yes' ? 'Oui' : 'Non'}</td>
+              <td>${getReportCourseCount(record)}</td>
+              <td>${Number(record.heures || 0)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : '';
+  }
+
+  function renderMissingReportView() {
+    const groupName = document.getElementById('missingReportGroupSelect').value;
+    const month = document.getElementById('missingReportMonthPicker').value || selectedDetailMonthKey || currentMonthKey;
+    const status = document.getElementById('missingReportStatus');
+    const results = document.getElementById('missingReportResults');
+    const rows = groupName ? getMissingReportRows(groupName, month) : [];
+    const missingCount = rows.length;
+    updateReportExportButtons('missing', rows.length > 0);
+    const canExportCompleteReport = Boolean(groupName && canManageGroupReports(groupName));
+    document.getElementById('completeReportActions').hidden = !canExportCompleteReport;
+    const hasCompleteReportRows = canExportCompleteReport
+      && (rows.length > 0 || getSubmittedReportRows(groupName, month).length > 0);
+    ['missingReportPrintBtn', 'missingReportPdfBtn', 'missingReportShareBtn'].forEach(id => {
+      document.getElementById(id).disabled = !hasCompleteReportRows;
+    });
+    const remindersButton = document.getElementById('sendMissingReportRemindersBtn');
+    remindersButton.hidden = !groupName || !canSendReportRemindersForGroup(groupName);
+    remindersButton.disabled = missingCount === 0;
+    if (!groupName) {
+      status.textContent = missingReportViewUsesRemoteData && !missingReportViewData.length
+        ? `Aucun rapport manquant pour ${formatMonthKey(month)}.`
+        : 'Aucun groupe avec des proclamateurs n’est disponible.';
+      results.replaceChildren();
+      return;
+    }
+    status.textContent = rows.length
+      ? `${groupName} — ${formatMonthKey(month)} : ${missingCount} rapport(s) manquant(s).`
+      : `Aucun rapport manquant pour le groupe « ${groupName} » en ${formatMonthKey(month)}.`;
+    results.innerHTML = rows.length ? `
+      <h6 class="mb-2">${escapeReportHtml(groupName)} — ${formatMonthKey(month)}</h6>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle">
+          <thead><tr><th>Nom</th><th>Sert comme</th><th>Téléphone</th></tr></thead>
+          <tbody>${rows.map(row => `
+            <tr class="table-warning">
+              <td>${escapeReportHtml(row.name)}</td>
+              <td>${escapeReportHtml(row.service)}</td>
+              <td>${escapeReportHtml(row.phone || '—')}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : '';
+  }
+
+  function createGroupReportDocument(type, groupName, month, rows) {
+    const documentElement = document.createElement('div');
+    documentElement.className = 'group-report-pdf';
+    documentElement.style.cssText = 'box-sizing:border-box;width:190mm;padding:0;background:#fff;color:#1f2937;font:10px Arial,sans-serif;';
+    const style = document.createElement('style');
+    style.textContent = `
+      @page { size: A4 portrait; margin: 10mm; }
+      @media print { body { margin: 0; } }
+      .group-report-pdf h1 { font-size: 18px; margin: 0 0 5px; color: #172f3d; }
+      .group-report-pdf h2 { font-size: 13px; margin: 14px 0 6px; color: #214b63; }
+      .group-report-pdf p { margin: 0 0 8px; }
+      .group-report-pdf table { width: 100%; border-collapse: collapse; }
+      .group-report-pdf thead { display: table-header-group; }
+      .group-report-pdf th, .group-report-pdf td { border: 1px solid #cbd5dc; padding: 4px; text-align: left; }
+      .group-report-pdf th { background: #e9eef2; }
+      .group-report-pdf tr { break-inside: avoid; page-break-inside: avoid; }
+    `;
+    documentElement.appendChild(style);
+    const title = document.createElement('h1');
+    title.textContent = type === 'complete'
+      ? 'Rapport mensuel complet'
+      : type === 'submitted' ? 'Rapports saisis' : 'Rapports manquants';
+    const details = document.createElement('p');
+    details.textContent = `Groupe : ${groupName} · Mois : ${formatMonthKey(month)}`;
+    documentElement.append(title, details);
+
+    const appendTable = (heading, headers, tableRows, valuesForRow, emptyText) => {
+      const sectionTitle = document.createElement('h2');
+      sectionTitle.textContent = heading;
+      documentElement.appendChild(sectionTitle);
+      if (!tableRows.length) {
+        const emptyMessage = document.createElement('p');
+        emptyMessage.textContent = emptyText;
+        documentElement.appendChild(emptyMessage);
+        return;
+      }
+
+      const table = document.createElement('table');
+      const head = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+      headers.forEach(label => {
+        const cell = document.createElement('th');
+        cell.textContent = label;
+        headerRow.appendChild(cell);
+      });
+      head.appendChild(headerRow);
+      const body = document.createElement('tbody');
+      tableRows.forEach(row => {
+        const tableRow = document.createElement('tr');
+        valuesForRow(row).forEach(value => {
+          const cell = document.createElement('td');
+          cell.textContent = String(value);
+          tableRow.appendChild(cell);
+        });
+        body.appendChild(tableRow);
+      });
+      table.append(head, body);
+      documentElement.appendChild(table);
+    };
+
+    if (type === 'complete') {
+      const submittedRows = rows.submitted;
+      const missingRows = rows.missing;
+      details.textContent += ` · ${submittedRows.length} rapport(s) remis · ${missingRows.length} rapport(s) manquant(s)`;
+      appendTable(
+        'Rapports remis',
+        ['Nom', 'Sert comme', 'A prêché', 'Cours / études', 'Heures'],
+        submittedRows,
+        row => [
+          row.name,
+          row.service,
+          row.record.aprecher === 'yes' ? 'Oui' : 'Non',
+          getReportCourseCount(row.record),
+          Number(row.record.heures || 0)
+        ],
+        'Aucun rapport remis pour ce mois.'
+      );
+      appendTable(
+        'Rapports non remis — à contacter',
+        ['Nom', 'Sert comme', 'Téléphone'],
+        missingRows,
+        row => [row.name, row.service, row.phone || 'Non renseigné'],
+        'Aucun rapport manquant pour ce mois.'
+      );
+    } else if (type === 'missing') {
+      details.textContent += ` · ${rows.length} personne(s) à contacter`;
+      appendTable(
+        'Personnes sans rapport de service — à contacter',
+        ['Nom', 'Sert comme', 'Téléphone'],
+        rows,
+        row => [row.name, row.service, row.phone || 'Non renseigné'],
+        'Aucun rapport de service manquant pour ce mois.'
+      );
+    } else {
+      appendTable(
+        'Rapports saisis',
+        ['Nom', 'Sert comme', 'A prêché', 'Cours / études', 'Heures'],
+        rows,
+        row => [
+          row.name,
+          row.service,
+          row.record.aprecher === 'yes' ? 'Oui' : 'Non',
+          getReportCourseCount(row.record),
+          Number(row.record.heures || 0)
+        ],
+        'Aucun rapport saisi pour ce mois.'
+      );
+    }
+
+    return documentElement;
+  }
+
+  function getSafeReportFilePart(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .replace(/[^a-z0-9]+/gi, '-')
+      .replace(/^-|-$/g, '')
+      .toLowerCase() || 'groupe';
+  }
+
+  async function exportGroupReport(type, action) {
+    const groupSelect = document.getElementById(type === 'submitted' ? 'submittedReportGroupSelect' : 'missingReportGroupSelect');
+    const monthPicker = document.getElementById(type === 'submitted' ? 'submittedReportMonthPicker' : 'missingReportMonthPicker');
+    const status = document.getElementById(type === 'submitted' ? 'submittedReportStatus' : 'missingReportStatus');
+    const groupName = groupSelect.value;
+    const month = monthPicker.value || selectedDetailMonthKey || currentMonthKey;
+    if (type === 'complete' && !canManageGroupReports(groupName)) {
+      status.textContent = 'Vous n’avez pas accès aux rapports remis de ce groupe.';
+      return;
+    }
+    const rows = type === 'submitted'
+      ? getSubmittedReportRows(groupName, month)
+      : type === 'complete'
+        ? {
+          submitted: getSubmittedReportRows(groupName, month),
+          missing: getMissingReportRows(groupName, month)
+        }
+        : getMissingReportRows(groupName, month);
+    const hasRows = type === 'complete'
+      ? rows.submitted.length > 0 || rows.missing.length > 0
+      : rows.length > 0;
+    if (!groupName || !hasRows) {
+      status.textContent = 'Choisissez un groupe avec des rapports à exporter.';
+      return;
+    }
+
+    const filename = `rapport-${type === 'submitted' ? 'saisi' : type === 'complete' ? 'complet' : 'manquants'}-${getSafeReportFilePart(groupName)}-${month}.pdf`;
+    const report = createGroupReportDocument(type, groupName, month, rows);
+    if (action === 'print') {
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        status.textContent = 'La fenêtre d’impression a été bloquée par le navigateur.';
+        return;
+      }
+      printWindow.document.open();
+      printWindow.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${filename}</title></head><body>${report.outerHTML}</body></html>`);
+      printWindow.document.close();
+      window.setTimeout(() => {
+        if (printWindow.closed) return;
+        printWindow.focus();
+        printWindow.print();
+      }, 400);
+      return;
+    }
+
+    if (!window.html2pdf) {
+      status.textContent = 'La création du PDF est indisponible sur cette page.';
+      return;
+    }
+
+    document.body.appendChild(report);
+    const options = {
+      margin: 8,
+      filename,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'] }
+    };
+    try {
+      const worker = window.html2pdf().set(options).from(report);
+      if (action === 'share' && navigator.share && navigator.canShare && typeof File !== 'undefined') {
+        const blob = await worker.outputPdf('blob');
+        const file = new File([blob], filename, { type: 'application/pdf' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `Rapport du groupe ${groupName}`,
+            text: `Rapports de ${groupName} pour ${formatMonthKey(month)}`
+          });
+          status.textContent = 'Le PDF a été partagé.';
+          return;
+        }
+      }
+      await worker.save();
+      status.textContent = action === 'share'
+        ? 'Le partage direct n’est pas disponible; le PDF a été téléchargé.'
+        : 'Le PDF a été téléchargé.';
+    } catch (error) {
+      if (error?.name === 'AbortError') {
+        status.textContent = 'Le partage a été annulé.';
+        return;
+      }
+      status.textContent = `Impossible de créer ou transférer le PDF : ${error.message || error}`;
+    } finally {
+      report.remove();
+    }
+  }
+
+  async function refreshMissingReportView() {
+    const month = document.getElementById('missingReportMonthPicker').value || selectedDetailMonthKey || currentMonthKey;
+    const status = document.getElementById('missingReportStatus');
+    document.getElementById('completeReportActions').hidden = true;
+    ['missingReportPrintBtn', 'missingReportPdfBtn', 'missingReportShareBtn'].forEach(id => {
+      document.getElementById(id).disabled = true;
+    });
+    const hasLocalGroupAccess = isUnrestrictedReportRole(reportAccess?.role)
+      || (canViewGroupReports
+        && delegatedActionPermissions['rapports:absents'] !== true
+        && delegatedActionPermissions['rapports:rappels'] !== true);
+    if (hasLocalGroupAccess) {
+      missingReportViewUsesRemoteData = false;
+      populateReportGroupSelects();
+      renderMissingReportView();
+      return;
+    }
+    if (!window.appAuth?.client || !window.appAuth?.config?.assemblyId) {
+      status.textContent = 'Connexion indisponible : impossible de charger les rapports manquants.';
+      document.getElementById('missingReportResults').replaceChildren();
+      updateReportExportButtons('missing', false);
+      return;
+    }
+    const requestId = ++missingReportRequestId;
+    missingReportViewData = [];
+    missingReportViewUsesRemoteData = true;
+    document.getElementById('missingReportResults').replaceChildren();
+    updateReportExportButtons('missing', false);
+    document.getElementById('sendMissingReportRemindersBtn').disabled = true;
+    status.textContent = `Chargement des rapports manquants pour ${formatMonthKey(month)}…`;
+    const { data, error } = await window.appAuth.client.rpc('get_assembly_report_reminder_status', {
+      target_assembly_id: window.appAuth.config.assemblyId,
+      target_month: month,
+      target_group: null
+    });
+    if (requestId !== missingReportRequestId) return;
+    if (error) {
+      status.textContent = `Impossible de charger la liste : ${error.message || error}`;
+      document.getElementById('sendMissingReportRemindersBtn').disabled = false;
+      return;
+    }
+    missingReportViewData = Array.isArray(data) ? data : [];
+    missingReportViewUsesRemoteData = true;
+    const groupSelect = document.getElementById('missingReportGroupSelect');
+    const selectedGroup = groupSelect.value;
+    setReportGroupOptions(groupSelect, missingReportViewData.map(item => getReportGroupName(item.group)), selectedGroup);
+    renderMissingReportView();
+  }
+
+  function onReportViewMonthChange(month) {
+    if (!/^\d{4}-\d{2}$/.test(month)) return;
+    selectedDetailMonthKey = month;
+    setSelectedDetailMonthValue(month);
+    if (analysisPeriodType === 'month') {
+      document.getElementById('analyseMonthPicker').value = month;
+      analysisMonthKey = month;
+    }
+    refreshDetailList();
+    renderDetailRecords(detailRecords);
+    renderSubmittedReportView();
+    if (document.getElementById('rapportsManquants').classList.contains('active')) refreshMissingReportView();
   }
 
   function populateGroupSelect() {
@@ -1881,13 +2574,11 @@
     }
     detailFilter = 'group';
     detailGroup = group;
+    document.getElementById('detailFilterSelect').value = 'group';
     document.getElementById('detailGroupSelect').value = group;
     document.getElementById('detailGroupHelp').textContent = group ? `Membres du groupe « ${group} ».` : 'Sélectionnez un groupe pour afficher ses membres.';
     document.getElementById('detailGroupSelection').classList.remove('d-none');
     document.getElementById('detailIndividualSearch').classList.add('d-none');
-    document.getElementById('filterAllBtn').classList.remove('active');
-    document.getElementById('filterGroupBtn').classList.add('active');
-    document.getElementById('filterIndividualBtn').classList.remove('active');
     refreshDetailList();
   }
 
@@ -1901,11 +2592,9 @@
     detailGroup = '';
     document.getElementById('detailSearchInput').value = '';
     document.getElementById('detailGroupSelect').value = '';
+    document.getElementById('detailFilterSelect').value = filter;
     document.getElementById('detailGroupSelection').classList.toggle('d-none', filter !== 'group');
     document.getElementById('detailIndividualSearch').classList.toggle('d-none', filter !== 'individual');
-    document.getElementById('filterAllBtn').classList.toggle('active', filter === 'all');
-    document.getElementById('filterGroupBtn').classList.toggle('active', filter === 'group');
-    document.getElementById('filterIndividualBtn').classList.toggle('active', filter === 'individual');
     refreshDetailList();
   }
 
@@ -2371,9 +3060,17 @@
     document.getElementById('groupReportProgress').classList.add('d-none');
     hideDetailEntryModal();
     selectedDetailMonthKey = monthKey || currentMonthKey;
+    document.getElementById('submittedReportMonthPicker').value = selectedDetailMonthKey;
+    document.getElementById('missingReportMonthPicker').value = selectedDetailMonthKey;
     document.getElementById('currentMonthLabel').textContent = formatMonthKey(selectedDetailMonthKey);
+    if (analysisPeriodType === 'month') {
+      document.getElementById('analyseMonthPicker').value = selectedDetailMonthKey;
+      analysisMonthKey = selectedDetailMonthKey;
+    }
     refreshDetailList();
     renderDetailRecords(detailRecords);
+    renderSubmittedReportView();
+    if (document.getElementById('rapportsManquants').classList.contains('active')) refreshMissingReportView();
   }
 
   function getSelectedDetailMonthValue() {
@@ -2401,6 +3098,12 @@
     selectedDetailMonthKey = value;
     const lbl = document.getElementById('currentMonthLabel');
     if (lbl) lbl.textContent = formatMonthKey(value);
+    const submittedMonth = document.getElementById('submittedReportMonthPicker');
+    const missingMonth = document.getElementById('missingReportMonthPicker');
+    if (submittedMonth) submittedMonth.value = value;
+    if (missingMonth) missingMonth.value = value;
+    const analysisMonth = document.getElementById('analyseMonthPicker');
+    if (analysisMonth && analysisPeriodType === 'month') analysisMonth.value = value;
   }
 
   function populateDetailServiceYearSelect() {
@@ -2491,8 +3194,16 @@
       picker.classList.add('d-none');
       selectedDetailMonthKey = monthSelect.value;
       document.getElementById('currentMonthLabel').textContent = formatMonthKey(selectedDetailMonthKey);
+      document.getElementById('submittedReportMonthPicker').value = selectedDetailMonthKey;
+      document.getElementById('missingReportMonthPicker').value = selectedDetailMonthKey;
+      if (analysisPeriodType === 'month') {
+        document.getElementById('analyseMonthPicker').value = selectedDetailMonthKey;
+        analysisMonthKey = selectedDetailMonthKey;
+      }
       refreshDetailList();
       renderDetailRecords(detailRecords);
+      renderSubmittedReportView();
+      if (document.getElementById('rapportsManquants').classList.contains('active')) refreshMissingReportView();
       return;
     }
   }
@@ -2512,6 +3223,7 @@
   }
 
   function showDetailEntryModal() {
+    if (!detailSelected) return;
     getDetailEntryModal()?.show();
   }
 
